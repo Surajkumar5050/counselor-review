@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "test": "vitest run"
+    "test": "vitest run",
+    "ranking": "tsx scripts/show-ranking.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
