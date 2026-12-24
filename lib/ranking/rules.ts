@@ -1,0 +1,179 @@
+// One function per rule. Each takes a student and today's date, and returns
+// the reasons it found, or an empty list. No rule reads the clock or the database.
+import { daysUntil, easternDay, interviewingYear, shortDate } from "../dates";
+import * as limits from "./limits";
+import type { KeyDate, Reason, StudentToRank } from "./types";
+
+// Rule 1: a school deadline was missed or is close, and nothing was submitted.
+export function deadlineReasons(student: StudentToRank, today: Date): Reason[] {
+  return student.keyDates
+    .filter((keyDate) => keyDate.type === "deadline" && !keyDate.completedAt)
+    .map((deadline) => ({ title: deadline.title, daysLeft: daysUntil(deadline.date, today) }))
+    .filter(({ daysLeft }) => daysLeft <= limits.deadlineSoonDays)
+    .map(({ title, daysLeft }) =>
+      daysLeft < 0
+        ? {
+            rule: 1,
+            text: `${title} missed by ${countDays(-daysLeft)}`,
+            nextAction: "Check if it was sent, then mark it submitted",
+            daysLeft,
+          }
+        : {
+            rule: 1,
+            text: `${title} due ${whenIs(daysLeft)}`,
+            nextAction: "Check it's ready, then mark it submitted",
+            daysLeft,
+          },
+    );
+}
+
+// Rule 1: an MCAT or interview is only days away and no prep session is booked.
+export function urgentPrepReasons(student: StudentToRank, today: Date): Reason[] {
+  return eventsWithoutPrep(student, today)
+    .filter(({ daysLeft }) => daysLeft <= limits.urgentPrepDays)
+    .map(({ title, daysLeft }) => prepReason(1, title, daysLeft));
+}
+
+// Rule 2: the student owes the counselor something and it's late.
+export function lateTaskReasons(student: StudentToRank, today: Date): Reason[] {
+  return student.tasks
+    .filter((task) => !task.completedAt)
+    .map((task) => ({ title: task.title, daysLeft: daysUntil(task.dueDate, today) }))
+    .filter(({ daysLeft }) => daysLeft < 0)
+    .map(({ title, daysLeft }) => ({
+      rule: 2,
+      text: `${title} ${countDays(-daysLeft)} late`,
+      nextAction: "Ask for it, or agree on a new date",
+      daysLeft,
+    }));
+}
+
+// Rule 3: an MCAT or interview is coming up and no prep session is booked.
+export function prepReasons(student: StudentToRank, today: Date): Reason[] {
+  return eventsWithoutPrep(student, today)
+    .filter(({ daysLeft }) => daysLeft > limits.urgentPrepDays && daysLeft <= limits.prepNeededDays)
+    .map(({ title, daysLeft }) => prepReason(3, title, daysLeft));
+}
+
+// Rule 4: nobody has talked to the student for a while, and no session is coming up soon.
+export function noContactReasons(student: StudentToRank, today: Date): Reason[] {
+  const daysQuiet = daysSinceContact(student, today);
+  const hasSessionSoon = bookedSessionDays(student, today).some((daysLeft) => daysLeft <= limits.sessionSoonDays);
+  if (daysQuiet < limits.noContactDays || hasSessionSoon) return [];
+
+  return [
+    {
+      rule: 4,
+      text: `No contact for ${countDays(daysQuiet)}`,
+      nextAction: "Call, email or text them",
+      daysLeft: null,
+    },
+  ];
+}
+
+// Rule 5: something the ranking depends on is missing.
+export function missingInfoReasons(student: StudentToRank, today: Date): Reason[] {
+  const reasons: Reason[] = [];
+  if (!student.entryYear) reasons.push(infoReason("Application cycle missing", "Ask when they plan to apply"));
+  if (!student.targetDegree) reasons.push(infoReason("Target degree missing", "Ask if they want MD, DO or MD/PhD"));
+
+  const appliesByNextCycle = student.entryYear !== null && student.entryYear <= interviewingYear(today) + 1;
+  if (!appliesByNextCycle || student.mcatScore !== null) return reasons;
+
+  const mcatDays = student.keyDates
+    .filter((keyDate) => keyDate.type === "mcat")
+    .map((mcat) => daysUntil(mcat.date, today));
+  if (mcatDays.length === 0) {
+    reasons.push(infoReason("MCAT date missing, can't check prep", "Ask for their MCAT date"));
+  } else if (mcatDays.every((daysLeft) => daysLeft <= -limits.mcatScoreExpectedDays)) {
+    reasons.push(infoReason("MCAT score not recorded", "Ask for their MCAT score"));
+  }
+  return reasons;
+}
+
+// Rule 5: two pieces of information can't both be true.
+export function conflictingInfoReasons(student: StudentToRank, today: Date): Reason[] {
+  const reasons: Reason[] = [];
+
+  const mcats = upcomingMcats(student, today);
+  if (mcats.length > 1) {
+    const dates = mcats.map((mcat) => shortDate(mcat.date)).join(" and ");
+    reasons.push({
+      ...infoReason(`More than one MCAT date, ${dates}`, "Ask which MCAT date is right"),
+      daysLeft: daysUntil(mcats[0].date, today),
+    });
+  }
+
+  const { currentStatus, graduationDate } = student;
+  if (currentStatus === "gap_year" && graduationDate && daysUntil(graduationDate, today) > 0) {
+    reasons.push(
+      infoReason(`Marked as gap year, but graduates ${shortDate(graduationDate)}`, "Ask if they have graduated yet"),
+    );
+  }
+  return reasons;
+}
+
+// How long since a held session or a logged call, email or text.
+// A student with no contact yet counts from the day they started.
+export function daysSinceContact(student: StudentToRank, today: Date) {
+  const contactDays = [
+    student.startedOn,
+    ...student.sessions.filter((session) => session.status === "held").map((session) => easternDay(session.startsAt)),
+    ...student.contacts.map((contact) => contact.contactedOn),
+  ];
+  return Math.min(...contactDays.map((day) => -daysUntil(day, today)));
+}
+
+// Days until each booked session, leaving out any in the past.
+export function bookedSessionDays(student: StudentToRank, today: Date) {
+  return student.sessions
+    .filter((session) => session.status === "booked")
+    .map((session) => daysUntil(easternDay(session.startsAt), today))
+    .filter((daysLeft) => daysLeft >= 0);
+}
+
+// "today", "tomorrow" or "in 5 days".
+export function whenIs(daysLeft: number) {
+  if (daysLeft === 0) return "today";
+  if (daysLeft === 1) return "tomorrow";
+  return `in ${countDays(daysLeft)}`;
+}
+
+function countDays(days: number) {
+  return days === 1 ? "1 day" : `${days} days`;
+}
+
+// Upcoming interviews, plus the next MCAT, that have no session booked on an earlier day.
+function eventsWithoutPrep(student: StudentToRank, today: Date) {
+  const interviews = student.keyDates.filter((keyDate) => keyDate.type === "interview" && isUpcoming(keyDate, today));
+  const nextMcat = upcomingMcats(student, today).slice(0, 1);
+  const sessionDays = bookedSessionDays(student, today);
+
+  return [...interviews, ...nextMcat]
+    .map((event) => ({ title: event.title, daysLeft: daysUntil(event.date, today) }))
+    .filter((event) => !sessionDays.some((sessionDay) => sessionDay < event.daysLeft));
+}
+
+// Earliest first.
+function upcomingMcats(student: StudentToRank, today: Date) {
+  return student.keyDates
+    .filter((keyDate) => keyDate.type === "mcat" && isUpcoming(keyDate, today))
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+function isUpcoming(keyDate: KeyDate, today: Date) {
+  return !keyDate.completedAt && daysUntil(keyDate.date, today) >= 0;
+}
+
+function prepReason(rule: 1 | 3, title: string, daysLeft: number): Reason {
+  return {
+    rule,
+    text: `${title} ${whenIs(daysLeft)}, no prep session booked`,
+    nextAction: "Book a prep session before it",
+    daysLeft,
+  };
+}
+
+function infoReason(text: string, nextAction: string): Reason {
+  return { rule: 5, text, nextAction, daysLeft: null };
+}
