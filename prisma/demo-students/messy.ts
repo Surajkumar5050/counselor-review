@@ -1,7 +1,7 @@
 // Students with missing, old or conflicting info.
 // The MESSY comment says what is wrong and what the ranking should do about it.
 import {
-  applyingNext, booked, graduatesIn, held, mcat, onDay, task, type DemoStudent,
+  applyingNext, booked, graduatesIn, held, mcat, onDay, pastMcat, task, type DemoStudent,
 } from "./helpers";
 
 export const messy: DemoStudent[] = [
@@ -87,7 +87,7 @@ export const messy: DemoStudent[] = [
     sessions: [held(-15, "doesnt need more research for DO, told her stop worrying. taking a yr off after?? or already is? check")],
   },
 
-  // MESSY (out of date): took the MCAT 47 days ago, scores are out, but none was ever recorded.
+  // MESSY (out of date): took the MCAT in early September, scores are long out, but none was ever recorded.
   // Rule 4 decides the position: no contact for 31 days. The missing score (rule 5) shows as an extra reason.
   {
     name: "Caleb Nguyen",
@@ -110,9 +110,9 @@ export const messy: DemoStudent[] = [
     goals: "Serve the Inland Empire. We have so few doctors here.",
     values: "Loyalty, humility",
     helpWanted: "Is my GPA too low",
-    keyDates: [mcat(-47, -47)],
+    keyDates: [pastMcat(9, 4)],
     tasks: [task("School list, first pass", 16)],
-    sessions: [held(-31, "2 wks post test, thinks it went 'fine'. will send score when its out. GPA convo - upward trend helps")],
+    sessions: [held(-31, "says his mcat score came back 'fine', no number?? will email it. GPA convo - upward trend helps")],
   },
 
   // MESSY (missing, but harmless): no GPA, state or hours yet. She has an MCAT date and time to fix the rest.

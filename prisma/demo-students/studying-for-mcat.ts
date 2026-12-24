@@ -1,6 +1,6 @@
 // Applying next cycle and still studying for the MCAT. All on track.
 import {
-  applyingNext, booked, graduatesIn, held, mcat, onDay, task, type DemoStudent,
+  applyingNext, booked, graduatesIn, held, mcat, onDay, pastMcat, task, type DemoStudent,
 } from "./helpers";
 
 export const studyingForMcat: DemoStudent[] = [
@@ -56,7 +56,7 @@ export const studyingForMcat: DemoStudent[] = [
     goals: "Make care feel safe for women who avoid it.",
     values: "Modesty, courage",
     helpWanted: "How to study differently this time",
-    keyDates: [mcat(-130, -130), mcat(52)],
+    keyDates: [pastMcat(8, 15), mcat(52)],
     tasks: [task("Error log for chem/phys section", 7)],
     sessions: [held(-10, "retake plan. was rereading not practicing. switch to Qs every day, error log. goal 510")],
   },
@@ -161,7 +161,7 @@ export const studyingForMcat: DemoStudent[] = [
     goals: "I was a medic. I want to finish the job.",
     values: "Duty, straight talk",
     helpWanted: "Undergrad GPA was 2.9. Masters is 3.8. Which one do they see",
-    keyDates: [mcat(-240, -240), mcat(38)],
+    keyDates: [pastMcat(4, 25), mcat(38)],
     tasks: [task("Full-length practice test 2", 6)],
     sessions: [held(-8, "they see both. masters trend is the story. FL1 504, needs 505+ real. hates zoom, call instead")],
   },

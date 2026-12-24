@@ -135,7 +135,7 @@ export const needsAttention: DemoStudent[] = [
     values: "Discipline, humor",
     helpWanted: "Writing. I don't like writing about myself.",
     tasks: [
-      task("Personal statement, first draft", -12),
+      task("Personal statement draft", -12),
       task("Brainstorm 5 personal statement stories", -33, -33),
     ],
     sessions: [
@@ -167,7 +167,7 @@ export const needsAttention: DemoStudent[] = [
     goals: "Help people have better last months, not just longer ones.",
     values: "Honesty, presence",
     helpWanted: "Which activities to mark as most meaningful",
-    tasks: [task("Activities list, all 15 slots", -1)],
+    tasks: [task("Activities list", -1)],
     sessions: [
       held(-13, "hospice = most meaningful for sure. van too. doesnt know what to do w band, told him keep it"),
     ],

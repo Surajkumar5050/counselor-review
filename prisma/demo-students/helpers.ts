@@ -1,6 +1,7 @@
 // Small helpers that keep the demo students short and easy to read.
 // Every "day" counts from today: -3 is three days ago, 0 is today, 5 is in five days.
 import type { Prisma } from "../../generated/prisma/client";
+import { easternDay, interviewingYear } from "../../lib/dates";
 
 export type DemoStudent = Prisma.StudentCreateManyInput & {
   keyDates?: Omit<Prisma.KeyDateCreateManyInput, "studentId">[];
@@ -9,8 +10,7 @@ export type DemoStudent = Prisma.StudentCreateManyInput & {
   contacts?: Omit<Prisma.ContactCreateManyInput, "studentId">[];
 };
 
-// Today's date in US Eastern time, for example "2026-12-24".
-const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+const today = easternDay(new Date());
 
 export function onDay(day: number) {
   const date = new Date(today);
@@ -25,10 +25,8 @@ function atHour(day: number, hour: number) {
   return date;
 }
 
-// Students interviewing now start med school in this year.
-// From July on, that means next year.
-const [year, month] = today.split("-").map(Number);
-export const interviewingNow = month >= 7 ? year + 1 : year;
+// The year each group of students would start med school.
+export const interviewingNow = interviewingYear(today);
 export const applyingNext = interviewingNow + 1;
 export const applyingLater = interviewingNow + 2;
 
@@ -46,8 +44,17 @@ export function deadline(title: string, day: number, doneDay?: number) {
   return { type: "deadline" as const, title, date: onDay(day), completedAt: doneOn(doneDay) };
 }
 
-export function mcat(day: number, doneDay?: number) {
-  return { type: "mcat" as const, title: "MCAT", date: onDay(day), completedAt: doneOn(doneDay) };
+export function mcat(day: number) {
+  return { type: "mcat" as const, title: "MCAT", date: onDay(day) };
+}
+
+// An MCAT already taken, on the last time this month and day came around.
+// The test only runs January to September, so counting days back could land on an impossible date.
+export function pastMcat(month: number, day: number) {
+  const thisYear = today.getUTCFullYear();
+  const date = new Date(Date.UTC(thisYear, month - 1, day));
+  if (date >= today) date.setUTCFullYear(thisYear - 1);
+  return { type: "mcat" as const, title: "MCAT", date, completedAt: date };
 }
 
 export function interview(school: string, day: number, doneDay?: number) {
