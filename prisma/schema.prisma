@@ -1,0 +1,168 @@
+// The tables. Dates without a time (due dates, exam dates) use @db.Date.
+// Most student fields are optional because real records have gaps.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CurrentStatus {
+  sophomore
+  junior
+  senior
+  gap_year
+  graduate_student
+  working
+}
+
+enum TargetDegree {
+  MD
+  DO
+  MD_PhD
+}
+
+enum KeyDateType {
+  deadline
+  mcat
+  interview
+}
+
+enum SessionStatus {
+  booked
+  held
+  missed
+  cancelled
+}
+
+enum ContactType {
+  call
+  email
+  text
+}
+
+/// One row per applicant.
+model Student {
+  id        Int      @id @default(autoincrement())
+  name      String
+  pronouns  String?
+  homeState String?
+  startedOn DateTime @db.Date /// When the counselor took them on.
+
+  // School
+  currentStatus  CurrentStatus?
+  school         String?
+  degree         String?
+  gpa            Decimal?       @db.Decimal(3, 2)
+  graduationDate DateTime?      @db.Date
+  mcatScore      Int? /// Latest score. Test dates are in key_dates.
+
+  // Experience
+  clinicalHours   Int?
+  researchHours   Int?
+  volunteerHours  Int?
+  experienceNotes String? /// Leadership, awards, jobs.
+
+  // Goals
+  targetDegree  TargetDegree?
+  isReapplicant Boolean       @default(false)
+  entryYear     Int? /// Year they want to start med school, so their application cycle.
+  specialties   String?
+  targetSchools String?
+
+  // In their own words
+  goals      String?
+  values     String?
+  helpWanted String?
+
+  // Weekly review
+  lastReviewedAt  DateTime?
+  reasonsAtReview String[]  @default([]) /// Reasons showing when Reviewed was clicked. A reason not in this list is new.
+
+  keyDates KeyDate[]
+  tasks    Task[]
+  sessions Session[]
+  contacts Contact[]
+  changes  Change[]
+
+  @@map("students")
+}
+
+/// Dates set by someone else: application deadlines, MCAT dates and interviews.
+model KeyDate {
+  id          Int         @id @default(autoincrement())
+  studentId   Int
+  type        KeyDateType
+  title       String
+  date        DateTime    @db.Date
+  completedAt DateTime? /// Submitted, or exam or interview done.
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("key_dates")
+}
+
+/// Work the student owes the counselor.
+model Task {
+  id          Int       @id @default(autoincrement())
+  studentId   Int
+  title       String
+  dueDate     DateTime  @db.Date
+  completedAt DateTime?
+  removedAt   DateTime? /// Set instead of deleting, so it can be undone.
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("tasks")
+}
+
+/// Meetings between the counselor and the student, past and upcoming.
+model Session {
+  id        Int           @id @default(autoincrement())
+  studentId Int
+  startsAt  DateTime
+  status    SessionStatus
+  notes     String?
+  removedAt DateTime?
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("sessions")
+}
+
+/// Calls, emails and texts outside sessions.
+model Contact {
+  id          Int         @id @default(autoincrement())
+  studentId   Int
+  type        ContactType
+  contactedOn DateTime    @db.Date
+  note        String?
+  removedAt   DateTime?
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("contacts")
+}
+
+/// History. One row for each change a counselor makes, with the values before and after.
+model Change {
+  id         Int      @id @default(autoincrement())
+  studentId  Int
+  recordType String /// Which table changed, for example "tasks".
+  recordId   Int
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("changes")
+}
