@@ -22,9 +22,46 @@ http://localhost:3000/api/health.
 `npm run db:seed` clears everything and adds a fresh set, with dates counted from
 today. The students are in `prisma/demo-students`.
 
+Upcoming MCAT dates are also counted from today, so they won't always match a
+real test day. The real test only runs January to September. Past MCAT dates
+always fall in those months.
+
 ## Check it
 
 ```bash
+npm test          # ranking rules
+npm run ranking   # print the ranked list from the database
 npm run lint
 npm run build
 ```
+
+## How the ranking works
+
+The rules are plain code in `lib/ranking`, with no AI and no scores.
+
+1. A school deadline missed or within 7 days, or an MCAT or interview within 3 days with no prep session booked
+2. A late task, most days late first
+3. An MCAT or interview within 14 days with no prep session booked
+4. No contact for 21 days or more
+5. Important info missing or conflicting
+6. On track
+
+The first rule that matches sets a student's position. The rest show as extra
+reasons. Ties go to the earliest date, then the longest without contact, then
+name. The day limits are all in `lib/ranking/limits.ts`.
+
+## Build plan
+
+- [x] 1. Bare app, live on Vercel
+- [x] 2. Tables and 36 fictional students
+- [x] 3. Ranking rules with tests
+- [ ] 4. Weekly review list, after a design sketch
+- [ ] 5. Student page
+- [ ] 6. Log contact and Reviewed, with history
+- [ ] 7. Undo
+- [ ] 8. Other actions: tasks, dates, sessions, fix info
+- [ ] 9. Suggest tasks from session notes, using AI. The counselor approves or edits every suggestion before it saves. The ranking stays rule based.
+- [ ] 10. Demo reset, limits and safe error logs
+- [ ] 11. Phone and keyboard pass
+- [ ] 12. Playwright test of the main flow
+- [ ] 13. Final README and live check
