@@ -1,9 +1,9 @@
 "use client";
 // The form to log a contact. If saving fails it stays open, with everything still typed in.
 import { startTransition, useId, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { logContact } from "@/app/actions";
+import { submitForm } from "@/app/actions";
 import { easternDay } from "@/lib/dates";
-import { contactTypes, longestNote } from "@/lib/saving/contactRules";
+import { contactTypes, longestNote } from "@/lib/saving/formRules";
 import { useShowMessage } from "./SaveMessages";
 import { getResult } from "./useSave";
 
@@ -32,7 +32,7 @@ export function LogContactForm({ studentId, studentName, returnTo, onClose }: Pr
     const typed = Object.fromEntries(new FormData(event.currentTarget));
     setProblem("");
     startSaving(async () => {
-      const result = await getResult(() => logContact({ ...typed, studentId, formId }));
+      const result = await getResult(() => submitForm({ ...typed, action: "log contact", studentId, formId }));
       startTransition(() => {
         if (!result.ok) {
           if (!dialog.current?.open) dialog.current?.showModal(); // Pressing Escape twice closes it even while saving.

@@ -2,7 +2,7 @@
 import { db } from "./db";
 
 export const theirRecords = {
-  keyDates: true,
+  keyDates: { where: { removedAt: null } },
   tasks: { where: { removedAt: null } },
   sessions: { where: { removedAt: null } },
   contacts: { where: { removedAt: null } },

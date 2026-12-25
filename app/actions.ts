@@ -1,15 +1,16 @@
 "use server";
 // What the buttons call to save. Everything that arrives here is checked first, because anyone can send anything.
 import { refresh } from "next/cache";
-import { checkContact, checkId } from "@/lib/saving/checkInput";
-import { saveContact, saveReview, saveUndo, saveUndoReview, type SaveResult } from "@/lib/saving/save";
+import { checkForm, checkId } from "@/lib/saving/checkForm";
+import { saveForm, saveReview, saveUndo, saveUndoReview, type SaveResult } from "@/lib/saving/save";
 
 const badId: SaveResult = { ok: false, message: "Reload the page and try again." };
 
-export async function logContact(input: unknown): Promise<SaveResult> {
-  const contact = checkContact(input);
-  if (!contact.ok) return contact;
-  return trySaving("log a contact", () => saveContact(contact.data));
+// Every form ends up here. Its action says what to do, like "log contact" or "move task".
+export async function submitForm(input: unknown): Promise<SaveResult> {
+  const form = checkForm(input);
+  if (!form.ok) return form;
+  return trySaving(form.data.action, () => saveForm(form.data));
 }
 
 export async function markReviewed(studentId: unknown): Promise<SaveResult> {

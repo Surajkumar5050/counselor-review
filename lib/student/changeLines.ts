@@ -1,12 +1,11 @@
 // Turns saved changes into history lines a counselor can read.
 import { easternDay, easternTime, shortDate } from "../dates";
+import { changeInWords, lowerFirst, type SavedChange } from "../saving/changeInWords";
 
-type Saved = { recordType: string; after: unknown };
-
-export type ChangeToShow = Saved & {
+export type ChangeToShow = SavedChange & {
   id: number;
   createdAt: Date;
-  undoes: Saved | null; // Set when this change is an undo.
+  undoes: SavedChange | null; // Set when this change is an undo.
   undoneBy: { id: number } | null;
 };
 
@@ -20,20 +19,8 @@ export type ChangeLine = {
 export function changeLines(changes: ChangeToShow[]): ChangeLine[] {
   return changes.map((change) => ({
     id: change.id,
-    what: change.undoes ? `Undid: ${lowerFirst(inWords(change.undoes))}` : inWords(change),
+    what: change.undoes ? `Undid: ${lowerFirst(changeInWords(change.undoes))}` : changeInWords(change),
     when: `${shortDate(easternDay(change.createdAt))}, ${easternTime(change.createdAt)}`,
     state: change.undoes ? "is an undo" : change.undoneBy ? "undone" : "can undo",
   }));
-}
-
-const contactWords = { call: "a call", email: "an email", text: "a text" };
-
-function inWords({ recordType, after }: Saved) {
-  if (recordType !== "contacts") return "Marked reviewed";
-  const { type, contactedOn } = after as { type: keyof typeof contactWords; contactedOn: string };
-  return `Logged ${contactWords[type]} from ${shortDate(new Date(contactedOn))}`;
-}
-
-function lowerFirst(text: string) {
-  return text[0].toLowerCase() + text.slice(1);
 }

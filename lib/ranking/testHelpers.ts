@@ -35,12 +35,14 @@ export function makeStudent(changes: Partial<StudentToRank> = {}): StudentToRank
   };
 }
 
+let nextId = 1;
+
 export const deadline = (title: string, days: number) => keyDate("deadline", title, days);
 export const interview = (title: string, days: number) => keyDate("interview", title, days);
 export const mcat = (days: number) => keyDate("mcat", "MCAT", days);
 
 function keyDate(type: KeyDate["type"], title: string, days: number): KeyDate {
-  return { type, title, date: day(days), completedAt: null };
+  return { id: nextId++, type, title, date: day(days), completedAt: null };
 }
 
 export const task = (title: string, days: number) => ({ title, dueDate: day(days), completedAt: null });

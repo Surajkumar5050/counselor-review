@@ -99,6 +99,7 @@ model KeyDate {
   title       String
   date        DateTime    @db.Date
   completedAt DateTime? /// Submitted, or exam or interview done.
+  removedAt   DateTime? /// Set on a wrong date instead of deleting it, so it can be undone.
 
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
@@ -155,6 +156,7 @@ model Contact {
 model Change {
   id         Int      @id @default(autoincrement())
   studentId  Int
+  action     String   @default("") /// What was done, for example "move task". See lib/saving/checkForm.ts.
   recordType String /// Which table changed, for example "tasks".
   recordId   Int
   before     Json?

@@ -2,8 +2,7 @@
 import type { StudentToRank } from "../ranking/types";
 import type { StudentToReview } from "../review/buildReview";
 
-export type StudentDetails = Omit<StudentToReview, "keyDates" | "tasks" | "sessions" | "contacts"> & {
-  keyDates: (StudentToRank["keyDates"][number] & { id: number })[];
+export type StudentDetails = Omit<StudentToReview, "tasks" | "sessions" | "contacts"> & {
   tasks: (StudentToRank["tasks"][number] & { id: number })[];
   sessions: (StudentToRank["sessions"][number] & { id: number; notes: string | null })[];
   contacts: { id: number; type: "call" | "email" | "text"; contactedOn: Date; note: string | null }[];

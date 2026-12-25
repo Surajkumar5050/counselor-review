@@ -16,6 +16,7 @@ export type StudentToRank = {
 };
 
 export type KeyDate = {
+  id: number;
   type: "deadline" | "mcat" | "interview";
   title: string;
   date: Date;

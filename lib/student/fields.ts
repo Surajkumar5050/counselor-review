@@ -1,6 +1,7 @@
 // The labeled facts on the student page: profile, goals and their own words.
 import { dateWithYear } from "../dates";
 import { conflictingMcats, isGapYearTooEarly } from "../ranking/rules";
+import { statusInWords } from "../saving/formRules";
 import type { Field, StudentDetails } from "./types";
 
 export function profileFields(student: StudentDetails, today: Date): Field[] {
@@ -36,7 +37,7 @@ export function ownWordsFields(student: StudentDetails): Field[] {
 }
 
 function statusFields(student: StudentDetails, today: Date): Field[] {
-  const status = student.currentStatus && inWords(student.currentStatus);
+  const status = student.currentStatus && statusInWords(student.currentStatus);
   const graduation = student.graduationDate && dateWithYear(student.graduationDate);
 
   if (status && graduation && isGapYearTooEarly(student, today)) {
@@ -70,10 +71,4 @@ function makeField(label: string, value: string | number | null | undefined): Fi
   if (value === null || value === undefined) return { label, values: [] };
   if (typeof value === "number") return { label, values: [value.toLocaleString("en-US")] };
   return { label, values: value.trim() === "" ? [] : [value] };
-}
-
-// "gap_year" becomes "Gap year".
-function inWords(status: string) {
-  const words = status.replace("_", " ");
-  return words[0].toUpperCase() + words.slice(1);
 }

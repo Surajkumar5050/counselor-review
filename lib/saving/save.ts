@@ -1,10 +1,13 @@
 // Saves what the counselor does. Each change and its history line are saved together, or not at all.
-import type { Prisma } from "../../generated/prisma/client";
+import type { Change, Prisma } from "../../generated/prisma/client";
 import { easternDay } from "../dates";
 import { db } from "../db";
 import { theirRecords } from "../getStudents";
 import { reasonsToSave, reviewStudent } from "../review/buildReview";
-import type { ContactInput } from "./checkInput";
+import { changeInWords, lowerFirst } from "./changeInWords";
+import type { FormInput } from "./checkForm";
+import { planEdit, type Edit, type RecordType } from "./planEdit";
+import { readRecord, saveRecord } from "./records";
 import { whyNotUndo } from "./undo";
 
 export type SaveResult =
@@ -13,43 +16,30 @@ export type SaveResult =
 
 type Transaction = Prisma.TransactionClient;
 
-const contactNames = { call: "Call", email: "Email", text: "Text" };
-
-export function saveContact({ studentId, type, date, note, formId }: ContactInput) {
+// Every form is saved here. What it changes is decided in planEdit.ts.
+export function saveForm(input: FormInput) {
+  const { studentId, formId, action } = input;
   return changeStudent(studentId, async (tx, name) => {
-    const message = `${contactNames[type]} logged for ${name}.`;
     const savedBefore = await tx.change.findUnique({ where: { formId, studentId } });
-    if (savedBefore) return { ok: true, message, changeId: savedBefore.id };
+    if (savedBefore) return saved(name, savedBefore);
 
-    const contact = await tx.contact.create({ data: { studentId, type, contactedOn: date, note } });
-    const change = await tx.change.create({
-      data: { studentId, recordType: "contacts", recordId: contact.id, after: contactFields(contact), formId },
-    });
-    return { ok: true, message, changeId: change.id };
+    const edit = planEdit(input, await getRecords(tx, studentId), new Date());
+    if (typeof edit === "string") return { ok: false, message: edit };
+    return saved(name, await saveWithHistory(tx, { studentId, action, formId }, edit));
   });
 }
 
 export function saveReview(studentId: number) {
   return changeStudent(studentId, async (tx, name) => {
-    const student = await tx.student.findUniqueOrThrow({ where: { id: studentId }, include: theirRecords });
+    const student = await getRecords(tx, studentId);
     const today = easternDay(new Date());
     if (reviewStudent(student, today).isReviewed) {
       return { ok: true, message: `${name} was already reviewed.`, changeId: null };
     }
 
-    const reviewed = await tx.student.update({
-      where: { id: studentId },
-      data: { lastReviewedAt: new Date(), reasonsAtReview: reasonsToSave(student, today) },
-    });
-    const change = await tx.change.create({
-      data: {
-        studentId,
-        recordType: "students",
-        recordId: studentId,
-        before: reviewFields(student),
-        after: reviewFields(reviewed),
-      },
-    });
+    const set = { lastReviewedAt: new Date(), reasonsAtReview: reasonsToSave(student, today) };
+    const edit: Edit = { recordType: "students", recordId: studentId, set };
+    const change = await saveWithHistory(tx, { studentId, action: "mark reviewed" }, edit);
     return { ok: true, message: `${name} is reviewed.`, changeId: change.id };
   });
 }
@@ -61,25 +51,16 @@ export async function saveUndo(changeId: number): Promise<SaveResult> {
   return changeStudent(found.studentId, async (tx) => {
     // Read again now that nobody else can change this student.
     const change = await tx.change.findUniqueOrThrow({ where: { id: changeId }, include: { undoneBy: true } });
-    const isContact = change.recordType === "contacts";
-    const where = { id: change.recordId };
-    const recordNow = isContact ? await tx.contact.findUnique({ where }) : await tx.student.findUnique({ where });
+    const { studentId, action, recordId } = change;
+    const recordType = change.recordType as RecordType;
 
+    const recordNow = await readRecord(tx, recordType, recordId);
     const problem = whyNotUndo({ ...change, isUndone: change.undoneBy !== null }, recordNow);
     if (problem) return { ok: false, message: problem };
 
-    const after = isContact
-      ? contactFields(await tx.contact.update({ where, data: { removedAt: new Date() } }))
-      : reviewFields(await tx.student.update({ where, data: change.before as ReviewFields }));
-    const undo = {
-      studentId: change.studentId,
-      recordType: change.recordType,
-      recordId: change.recordId,
-      before: change.after ?? undefined,
-      after,
-      undoesId: changeId,
-    };
-    await tx.change.create({ data: undo });
+    // Something that was added has nothing before it, so it is hidden instead.
+    const set = (change.before as Edit["set"] | null) ?? { removedAt: new Date() };
+    await saveWithHistory(tx, { studentId, action, undoesId: changeId }, { recordType, recordId, set });
     return { ok: true, message: "Undone.", changeId: null };
   });
 }
@@ -87,7 +68,7 @@ export async function saveUndo(changeId: number): Promise<SaveResult> {
 // Undoes the latest review, for the Reviewed list.
 export async function saveUndoReview(studentId: number): Promise<SaveResult> {
   const latest = await db.change.findFirst({
-    where: { studentId, recordType: "students", undoesId: null, undoneBy: null },
+    where: { studentId, action: "mark reviewed", undoesId: null, undoneBy: null },
     orderBy: { id: "desc" },
   });
   if (!latest) return { ok: false, message: "There is no review to undo." };
@@ -112,14 +93,25 @@ function changeStudent(
   );
 }
 
-// The fields kept in the history, and compared before an undo.
-function contactFields(contact: { type: string; contactedOn: Date; note: string | null; removedAt: Date | null }) {
-  const { type, contactedOn, note, removedAt } = contact;
-  return { type, contactedOn, note, removedAt };
+function getRecords(tx: Transaction, studentId: number) {
+  return tx.student.findUniqueOrThrow({ where: { id: studentId }, include: theirRecords });
 }
 
-type ReviewFields = { lastReviewedAt: Date | string | null; reasonsAtReview: string[] };
+type ChangeInfo = { studentId: number; action: string; formId?: string; undoesId?: number };
 
-function reviewFields({ lastReviewedAt, reasonsAtReview }: ReviewFields) {
-  return { lastReviewedAt, reasonsAtReview };
+async function saveWithHistory(tx: Transaction, info: ChangeInfo, edit: Edit) {
+  const { recordId, before, after } = await saveRecord(tx, info.studentId, edit);
+  return tx.change.create({
+    data: {
+      ...info,
+      recordType: edit.recordType,
+      recordId,
+      before: (before as Prisma.InputJsonObject | null) ?? undefined,
+      after: after as Prisma.InputJsonObject,
+    },
+  });
+}
+
+function saved(name: string, change: Change): SaveResult {
+  return { ok: true, message: `${name}: ${lowerFirst(changeInWords(change))}`, changeId: change.id };
 }
