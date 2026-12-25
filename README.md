@@ -82,8 +82,9 @@ the counselor adds it.
   are my best guess. They're all in `lib/ranking/limits.ts`, so they're quick to change.
 - Everyone who opens the link shares the same 36 students. If someone else is clicking
   around, you'll see their changes. Real students would need a login first.
-- I tried the task suggestions on 8 notes and 7 came out right. In the other one it
-  turned one essay job into two tasks.
+- I tried the task suggestions on 8 notes. At first the AI got 6 right. I made its
+  instructions clearer, and then it got 7. In the last one it still turned one essay job
+  into two tasks.
 - Upcoming MCAT dates are counted from today, so they won't match real test days.
 - The browser test only uses Chromium, and I haven't tried the app with a real screen
   reader.
@@ -146,4 +147,4 @@ It's Next.js, TypeScript, Tailwind and Prisma, running on Vercel.
 ## How I built it
 
 I built this with Claude Code. I decided the ranking rules, what to leave out and how it
-should look, and checked each step on the live site before starting the next one.
+should look, and checked each step before starting the next one.
