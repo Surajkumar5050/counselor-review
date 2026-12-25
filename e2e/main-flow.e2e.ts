@@ -34,6 +34,7 @@ test("log a contact for Caleb, mark him reviewed, undo it, and see it all in his
 
   await caleb.getByRole("link", { name: "Caleb Nguyen" }).click();
   await expect(page.getByRole("heading", { name: "Caleb Nguyen", level: 1 })).toBeVisible();
+  await expect(page).toHaveTitle("Caleb Nguyen, weekly review");
   await expect(page.getByText("Talked about his score report")).toBeVisible();
 
   // Newest first.
