@@ -39,7 +39,7 @@ export function checkAnswer(answer: string, { note, openTasks, today }: Asked): 
 }
 
 // Tasks with the wrong shape are left out one by one, so they don't take the good ones with them.
-function readTasks(answer: string) {
+export function readTasks(answer: string) {
   try {
     const { tasks } = z.object({ tasks: z.array(z.unknown()) }).parse(JSON.parse(answer));
     return tasks.flatMap((task) => taskShape.safeParse(task).data ?? []);

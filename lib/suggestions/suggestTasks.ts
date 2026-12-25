@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { isoDay } from "../dates";
 import { longestNote } from "../saving/formRules";
-import { checkAnswer, type Suggestion } from "./checkAnswer";
+import { checkAnswer, readTasks, type Suggestion } from "./checkAnswer";
 import { instructions, type Question } from "./prompt";
 
 export type SuggestResult = { tasks: Suggestion[] } | { message: string };
@@ -34,7 +34,9 @@ export async function suggestTasks(question: Question, steps: Steps): Promise<Su
   const tasks = checkAnswer(answer.text, question);
   if (!tasks) return failed("the answer was broken");
 
-  await steps.keepAnswer(key, answer.text);
+  // If it found tasks but none passed the check, the next try may quote the note better.
+  const allWereDropped = tasks.length === 0 && readTasks(answer.text)?.length !== 0;
+  if (!allWereDropped) await steps.keepAnswer(key, answer.text);
   return { tasks };
 }
 

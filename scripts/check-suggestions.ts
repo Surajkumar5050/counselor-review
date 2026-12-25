@@ -70,8 +70,9 @@ async function check({ about, note, openTasks = [], expect }: Example, apiKey: s
     expect.every(({ words, dueDate }) => tasks.some((task) => words.test(task.title) && task.dueDate === dueDate));
 
   const found = tasks?.map((task) => `     ${task.title} (${task.dueDate ?? "no date"}), from "${task.quote}"`);
-  const problem = "problem" in answer ? answer.problem : "the answer was broken";
-  return { isRight, lines: [`${isRight ? "ok  " : "LOOK"} ${about}`, ...(found ?? [`     ${problem}`])] };
+  const lines = [`${isRight ? "ok  " : "LOOK"} ${about}`, ...(found ?? [])];
+  if (!isRight) lines.push(`     It said: ${"text" in answer ? answer.text : answer.problem}`); // Also shows what was dropped.
+  return { isRight, lines };
 }
 
 async function main() {

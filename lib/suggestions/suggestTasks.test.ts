@@ -40,7 +40,10 @@ test("a good answer becomes suggestions", async () => {
 });
 
 test("nothing to do is an answer too", async () => {
-  expect(await suggestTasks(question, fakeSteps({ text: '{"tasks":[]}' }))).toEqual({ tasks: [] });
+  const steps = fakeSteps({ text: '{"tasks":[]}' });
+  expect(await suggestTasks(question, steps)).toEqual({ tasks: [] });
+  await suggestTasks(question, steps);
+  expect(steps.askAi).toHaveBeenCalledTimes(1);
 });
 
 test("the same note again uses the kept answer, with no new AI call or turn", async () => {
@@ -74,6 +77,13 @@ test("a broken answer shows a message and is not kept", async () => {
   const steps = fakeSteps({ text: "Sure! Here are" });
   expect(await suggestTasks(question, steps)).toEqual({ message: expect.stringContaining("Try again") });
   expect(steps.keepAnswer).not.toHaveBeenCalled();
+});
+
+test("when every quote is wrong, nothing shows and the answer is not kept", async () => {
+  const steps = fakeSteps({ text: goodAnswer.replace("needs why-us para", "needs a why-us paragraph") });
+  expect(await suggestTasks(question, steps)).toEqual({ tasks: [] });
+  await suggestTasks(question, steps);
+  expect(steps.askAi).toHaveBeenCalledTimes(2);
 });
 
 test("a slow or failed AI shows a message, and the log says why", async () => {
