@@ -10,6 +10,13 @@ export async function findAnswer(key: string) {
   return kept?.answer ?? null;
 }
 
+// Which of these keys have an answer.
+export async function findSavedKeys(keys: string[]) {
+  if (keys.length === 0) return [];
+  const saved = await db.suggestionAnswer.findMany({ where: { key: { in: keys } }, select: { key: true } });
+  return saved.map(({ key }) => key);
+}
+
 export async function keepAnswer(key: string, answer: string) {
   await db.suggestionAnswer.upsert({ where: { key }, create: { key, answer }, update: { answer } });
 }

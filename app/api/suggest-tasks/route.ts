@@ -4,7 +4,7 @@ import { easternDay } from "@/lib/dates";
 import { getStudent } from "@/lib/getStudents";
 import { checkId } from "@/lib/saving/checkForm";
 import { askClaude } from "@/lib/suggestions/askClaude";
-import { findNote } from "@/lib/suggestions/findNote";
+import { findNote, openTaskTitles } from "@/lib/suggestions/findNote";
 import { findAnswer, keepAnswer, takeTurn } from "@/lib/suggestions/store";
 import { failed, suggestTasks, type SuggestResult } from "@/lib/suggestions/suggestTasks";
 
@@ -21,10 +21,9 @@ async function suggest(studentId: unknown, line: unknown, headers: Headers): Pro
     if (!found) return { message: "That note isn't there any more. Reload the page." };
 
     const today = easternDay(new Date());
-    const openTasks = student.tasks.filter((task) => !task.completedAt).map((task) => task.title);
     const apiKey = process.env.ANTHROPIC_API_KEY;
     return await suggestTasks(
-      { ...found, today, openTasks },
+      { ...found, today, openTasks: openTaskTitles(student) },
       {
         findAnswer,
         keepAnswer,

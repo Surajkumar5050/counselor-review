@@ -47,7 +47,7 @@ export function failed(error: unknown): SuggestResult {
 }
 
 // The same for the same note, date and open tasks. Today isn't part of it, because old dates are removed later anyway.
-function answerKey({ note, noteDay, openTasks }: Question) {
+export function answerKey({ note, noteDay, openTasks }: Omit<Question, "today">) {
   const parts = [instructions, note, isoDay(noteDay), [...openTasks].sort()];
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }

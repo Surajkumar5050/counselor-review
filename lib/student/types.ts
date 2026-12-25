@@ -33,6 +33,7 @@ export type Line = {
   isRed: boolean; // Late, missed or very close.
   note: string | null;
   form?: FormToOpen; // Set when this line can be changed.
+  hasSavedAnswer?: boolean; // The AI already answered this note, so suggestions show at once.
 };
 
 // One labeled fact. No values means it was never recorded.
