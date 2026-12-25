@@ -12,10 +12,12 @@ const mostOpenTasks = 30; // Enough for any real student, and keeps the cost dow
 
 export const instructions = `A med school admissions counselor wrote a quick note after a session, call or message with a student. Suggest tasks from it for the student's task list. The counselor checks each one before it is saved.
 
-A task is something the student still has to do. Leave out:
+A task is something the student still has to do. What the student said they will do or send counts too, like "he'll email me his school list".
+
+Leave out:
 - what the counselor will do
 - advice, feelings, news and ideas with nothing to do
-- things that are already done
+- things that are already done. Notes are short, so "added the research part" can mean the student did it. If you can't tell whether it is done, leave it out
 - anything an open task already covers, even in other words
 
 Give at most 3 tasks. Many notes have none, and then the list is empty.
