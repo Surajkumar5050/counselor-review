@@ -12,6 +12,8 @@ import { TaskSection } from "@/components/student/TaskSection";
 import { WhyTheyNeedYou } from "@/components/student/WhyTheyNeedYou";
 import { loadStudent } from "@/lib/student/loadStudent";
 
+const column = "flex min-w-0 flex-col gap-3 lg:gap-4";
+
 export const metadata: Metadata = { title: "Student" };
 
 export default async function StudentPage({ params }: PageProps<"/students/[id]">) {
@@ -25,19 +27,22 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
       <BackLink studentId={page.review.id} />
       <StudentHeader page={page} />
       <WhyTheyNeedYou review={page.review} />
-      <div className="grid gap-3 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-4">
-        <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+      {/* The order here is the phone's order. On a wide screen the side part sits beside the other two. */}
+      <div className="grid gap-3 lg:grid-cols-[1fr_360px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-4">
+        <div className={column}>
           <TaskSection tasks={page.tasks} />
           <DateSection dates={page.dates} />
           <HistorySection history={page.history} />
         </div>
-        <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+        <div className={`${column} lg:col-start-2 lg:row-span-2 lg:row-start-1`}>
           <PhoneFold title="Profile">
             <FieldList fields={page.profile} />
           </PhoneFold>
           <PhoneFold title="Goals">
             <FieldList fields={page.goals} />
           </PhoneFold>
+        </div>
+        <div className={column}>
           <PhoneFold title="In their own words">
             <FieldList fields={page.ownWords} labels="above" />
           </PhoneFold>
