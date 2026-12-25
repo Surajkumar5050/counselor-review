@@ -10,7 +10,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "test": "vitest run",
-    "ranking": "tsx scripts/show-ranking.ts"
+    "ranking": "tsx scripts/show-ranking.ts",
+    "suggestions": "tsx scripts/check-suggestions.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
