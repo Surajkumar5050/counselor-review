@@ -2,7 +2,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { isLocalDatabase } from "./lib/isLocalDatabase";
 
-const localDatabase = "postgres://postgres:postgres@localhost:51214/template1?sslmode=disable"; // From "npm run test:db".
+const localDatabase = "postgres://postgres:postgres@localhost:51214/template1?sslmode=disable"; // From "npm run db:start".
 const database = process.env.TEST_DATABASE_URL ?? localDatabase;
 if (!isLocalDatabase(database)) {
   throw new Error("This test clears its database, so it only runs on a local one. Check TEST_DATABASE_URL.");
@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: {
     command: "npm run db:migrate && npm start -- --port 3210",
     url: `${address}/api/health`,
-    reuseExistingServer: false, // One that is already running could be using the live database.
+    reuseExistingServer: false, // Always this build, with the settings below.
     // These win over .env, so the server never sees the live database or the AI key.
     env: { DATABASE_URL: database, DIRECT_URL: database, ANTHROPIC_API_KEY: "", CRON_SECRET: "only-for-tests" },
   },

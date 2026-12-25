@@ -96,31 +96,39 @@ only their own students.
 
 ## Run it
 
-You need Node (I use 24) and an empty Postgres database. Mine is on Supabase, which
-gives you two addresses. With a plain Postgres, use the same one twice. Seeding clears
-the database first, so don't point it at one you care about.
+You need Node (I use 24). `npm run dev` starts a small Postgres on your computer by
+itself, so there is no account to make and nothing to fill in.
 
 ```bash
 npm install
-cp .env.example .env   # fill in the two database addresses, the other two are optional
+cp .env.example .env   # works as it is
 npx prisma generate
+npm run db:start       # the small local database
 npm run db:migrate
 npm run db:seed        # adds the 36 students, with dates counted from today
 npm run dev
 ```
+
+After the first time, `npm run dev` is enough. `npm run db:seed` brings the students
+back to the start.
 
 To check it:
 
 ```bash
 npm test               # the ranking rules, saving, undo and bad input
 npm run ranking        # prints the list in order, to compare with the page
-npm run test:e2e       # logs a call with Caleb, reviews him and undoes it, in a browser
+npm run test:e2e       # the main flow, the find box and the careful forms, in a browser
 npm run suggestions    # asks the real AI about the 8 notes, which costs a little money
 ```
 
-The browser test needs `npx playwright install chromium` once. It starts its own small
-database on your computer and refuses to run on any other. GitHub runs it on every push,
+The browser test needs `npx playwright install chromium` once. It uses the same local
+database and clears it, and it refuses to run on any other. GitHub runs it on every push,
 along with lint, types and the unit tests.
+
+The live site's addresses are in `.env.live`, which git ignores and the app never reads.
+Only two commands use it: `npm run live:reset` resets the live demo, and
+`npm run live:migrate` updates its tables. Each reset checks that it's on the right
+database before it clears anything.
 
 ## Where to look in the code
 
