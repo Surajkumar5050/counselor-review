@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { SaveMessages } from "@/components/saving/SaveMessages";
 import "./globals.css";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
@@ -14,9 +15,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${figtree.variable} ${bricolage.variable}`}>
       <body className="bg-page font-sans text-[17px] leading-snug text-ink">
-        <main className="mx-auto flex max-w-[1140px] flex-col gap-3 px-3.5 pt-[18px] pb-8 lg:gap-4 lg:px-[30px] lg:pt-9 lg:pb-12">
-          {children}
-        </main>
+        <SaveMessages>
+          <main className="mx-auto flex max-w-[1140px] flex-col gap-3 px-3.5 pt-2.5 pb-8 lg:gap-4 lg:px-[30px] lg:pt-7 lg:pb-12">
+            {children}
+          </main>
+        </SaveMessages>
       </body>
     </html>
   );

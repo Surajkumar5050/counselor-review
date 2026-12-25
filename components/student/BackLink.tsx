@@ -1,13 +1,15 @@
-// Back to the weekly review, at the same student in the list.
+// Back to the weekly review, at the same student in the list. It stays at the top while the page scrolls.
 import Link from "next/link";
 
 export function BackLink({ studentId }: { studentId?: number }) {
   return (
-    <Link
-      href={studentId ? `/#student-${studentId}` : "/"}
-      className="inline-flex min-h-11 items-center gap-2 self-start rounded-md font-semibold text-accent underline-offset-3 hover:underline lg:min-h-0"
-    >
-      <span aria-hidden="true">←</span> Weekly review
-    </Link>
+    <div className="sticky top-0 z-10 -mb-2 bg-page py-2 lg:-mt-2.5">
+      <Link
+        href={studentId ? `/#student-${studentId}` : "/"}
+        className="inline-flex min-h-11 items-center gap-2 rounded-md font-semibold text-accent underline-offset-3 hover:underline"
+      >
+        <span aria-hidden="true">←</span> Weekly review
+      </Link>
+    </div>
   );
 }
