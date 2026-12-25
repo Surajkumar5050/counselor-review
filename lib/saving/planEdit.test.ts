@@ -187,3 +187,28 @@ test("saving the date it already has changes nothing", () => {
   const form = { action: "move task", recordId: devon.tasks[0].id, date: onDay(5) };
   expect(plan(devon, form)).toBe("That's already the date. Pick a different one.");
 });
+
+test("a student can have 30 tasks, contacts and sessions, and not one more", () => {
+  const many = (count: number) => ({
+    tasks: Array.from({ length: count }, () => task("Essay", 5)),
+    contacts: Array.from({ length: count }, () => ({ contactedOn: day(-3) })),
+    sessions: Array.from({ length: count }, () => held(-10)),
+  });
+  const forms = [
+    { action: "add task", title: "Send transcripts", date: onDay(3) },
+    { action: "log contact", type: "call", date: onDay(-1), note: "" },
+    { action: "book session", date: onDay(3), time: "10:00", note: "" },
+  ];
+  const [tasks, contacts, sessions] = forms.map((form) => plan(student(many(30)), form));
+  expect(forms.map((form) => typeof plan(student(many(29)), form))).toEqual(["object", "object", "object"]);
+  expect(tasks).toBe(
+    "This student already has 30 tasks, the most this demo allows. Try another student, or come back after tonight's reset.",
+  );
+  expect(contacts).toContain("already has 30 contacts");
+  expect(sessions).toContain("already has 30 sessions");
+});
+
+test("a full student can still be changed", () => {
+  const full = student({ tasks: Array.from({ length: 30 }, () => task("Essay", 5)) });
+  expect(plan(full, { action: "finish task", recordId: full.tasks[0].id })).toMatchObject({ recordType: "tasks" });
+});

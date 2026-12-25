@@ -3,6 +3,7 @@ import { daysUntil, easternDay, easternMoment, isoDay } from "../dates";
 import { conflictingMcats } from "../ranking/rules";
 import type { KeyDate, StudentToRank } from "../ranking/types";
 import type { FormInput } from "./checkForm";
+import { mostPerStudent } from "./formRules";
 
 export type RecordType = "contacts" | "key_dates" | "mcat_dates" | "sessions" | "students" | "tasks";
 
@@ -24,6 +25,7 @@ const sameDate = "That's already the date. Pick a different one.";
 export function planEdit(input: FormInput, student: StudentRecords, now: Date): Edit | string {
   switch (input.action) {
     case "log contact":
+      if (isFull(student.contacts)) return full("contacts");
       return add("contacts", { type: input.type, contactedOn: input.date, note: input.note });
 
     case "submit deadline":
@@ -36,6 +38,7 @@ export function planEdit(input: FormInput, student: StudentRecords, now: Date): 
     }
 
     case "add task":
+      if (isFull(student.tasks)) return full("tasks");
       return add("tasks", { title: input.title, dueDate: input.date });
 
     case "finish task":
@@ -48,6 +51,7 @@ export function planEdit(input: FormInput, student: StudentRecords, now: Date): 
     }
 
     case "book session": {
+      if (isFull(student.sessions)) return full("sessions");
       const startsAt = easternMoment(isoDay(input.date), input.time);
       if (!startsAt || startsAt <= now) return "Pick a time that hasn't passed yet.";
       return add("sessions", { startsAt, status: "booked", notes: input.note });
@@ -101,6 +105,15 @@ export function planEdit(input: FormInput, student: StudentRecords, now: Date): 
       return change("students", input.studentId, set);
     }
   }
+}
+
+// Keeps the public demo from filling up. The student is locked while saving, so two saves at once can't get past it.
+function isFull(records: unknown[]) {
+  return records.length >= mostPerStudent;
+}
+
+function full(what: string) {
+  return `This student already has ${mostPerStudent} ${what}, the most this demo allows. Try another student, or come back after tonight's reset.`;
 }
 
 function add(recordType: RecordType, set: Edit["set"]): Edit {

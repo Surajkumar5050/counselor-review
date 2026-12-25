@@ -4,6 +4,7 @@ export const statuses = ["sophomore", "junior", "senior", "gap_year", "graduate_
 
 export const longestNote = 1000;
 export const longestTitle = 100;
+export const mostPerStudent = 30; // Tasks, contacts and sessions each. Undone ones don't count.
 export const lowestScore = 472;
 export const highestScore = 528;
 export const yearsAhead = 2; // How far away a due date, deadline or session can be.
