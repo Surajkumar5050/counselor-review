@@ -3,7 +3,7 @@
 import "dotenv/config";
 import { easternDay } from "../lib/dates";
 import { db } from "../lib/db";
-import { getStudentsToRank } from "../lib/getStudentsToRank";
+import { getStudentsToRank } from "../lib/getStudents";
 import { rankStudents } from "../lib/ranking/rankStudents";
 
 async function main() {

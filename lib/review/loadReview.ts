@@ -1,6 +1,6 @@
 // Loads today's review from the database.
 import { easternDay } from "../dates";
-import { getStudentsToRank } from "../getStudentsToRank";
+import { getStudentsToRank } from "../getStudents";
 import { buildReview } from "./buildReview";
 
 export async function loadReview() {
