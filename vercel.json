@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["dub1"]
+  "regions": ["dub1"],
+  "schedules": {
+    "reset-demo": {
+      "schedule": "0 4 * * *",
+      "timezone": "America/New_York",
+      "path": "/api/reset-demo"
+    }
+  }
 }
