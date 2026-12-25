@@ -33,8 +33,8 @@ export function SuggestedTask({ task, studentId, returnTo, onAdded, onIgnore }: 
       <div className="flex gap-2.5">
         <button
           type="submit"
-          disabled={isSaving}
-          className="h-11 cursor-pointer rounded-full bg-accent px-6 font-semibold text-white disabled:cursor-default"
+          aria-disabled={isSaving} // Not "disabled", so the keyboard is still here if saving fails.
+          className="h-11 cursor-pointer rounded-full bg-accent px-6 font-semibold text-white aria-disabled:cursor-default"
         >
           {isSaving ? "Adding…" : "Add"}
         </button>
