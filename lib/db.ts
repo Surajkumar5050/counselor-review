@@ -7,6 +7,7 @@ function createDb() {
     connectionString: process.env.DATABASE_URL,
     // Encrypts the connection. Supabase signs its own certificate, so Node can't check who issued it.
     ssl: { rejectUnauthorized: false },
+    connectionTimeoutMillis: 8000, // If the database is down, give up and show a message instead of loading forever.
   });
   return new PrismaClient({ adapter });
 }
