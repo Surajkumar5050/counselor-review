@@ -29,7 +29,7 @@ always fall in those months.
 ## Check it
 
 ```bash
-npm test          # ranking rules and page sections
+npm test          # ranking rules and what the pages show
 npm run ranking   # print the ranked list from the database
 npm run lint
 npm run build
@@ -58,13 +58,19 @@ name. The day limits are all in `lib/ranking/limits.ts`.
 sorts them into sections, and `components` draws each part. The buttons are
 visible but switched off until their steps in the plan below.
 
+## The student page
+
+Clicking a name opens `app/students/[id]/page.tsx`. `lib/student` loads one
+student and sorts their tasks, dates, notes and profile. The reasons come from
+the same ranking code as the review page. It's view only for now.
+
 ## Build plan
 
 - [x] 1. Bare app, live on Vercel
 - [x] 2. Tables and 36 fictional students
 - [x] 3. Ranking rules with tests
 - [x] 4. Weekly review list, after a design sketch
-- [ ] 5. Student page
+- [x] 5. Student page
 - [ ] 6. Log contact and Reviewed, with history
 - [ ] 7. Undo
 - [ ] 8. Other actions: tasks, dates, sessions, fix info
