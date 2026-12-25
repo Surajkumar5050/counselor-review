@@ -1,34 +1,54 @@
 "use client";
 // Suggests tasks from one note, only when asked. The counselor adds or ignores each one.
-import { useState } from "react";
+// While the AI reads, soft placeholder cards hold the place. A saved answer comes quickly, so it needs none.
+import { useRef, useState } from "react";
+import { changeSmoothly } from "@/lib/changeSmoothly";
 import { focusFirst } from "@/lib/focus";
 import type { Suggestion } from "@/lib/suggestions/checkAnswer";
 import type { SuggestResult } from "@/lib/suggestions/suggestTasks";
+import { PlaceholderCards } from "./PlaceholderCards";
+import { ReadingText } from "./ReadingText";
 import { SuggestedTask } from "./SuggestedTask";
 
 type Props = {
   studentId: number;
   line: string; // Which note, like "session-12".
   about: string; // The same in words, for screen readers.
+  hasSavedAnswer: boolean;
 };
 
 const longestWait = 30_000;
 
-export function SuggestTasks({ studentId, line, about }: Props) {
+export function SuggestTasks({ studentId, line, about, hasSavedAnswer }: Props) {
+  const box = useRef<HTMLDivElement>(null);
   const [isLooking, setIsLooking] = useState(false);
   const [message, setMessage] = useState("");
   const [tasks, setTasks] = useState<(Suggestion & { id: string })[]>([]);
+  const [placeholders, setPlaceholders] = useState<"none" | "waiting" | "leaving">("none");
+  const [wasAnswered, setWasAnswered] = useState(false); // Here just now, so it's saved too.
   const isOpen = tasks.length > 0;
 
   async function look() {
     if (isLooking) return;
-    setIsLooking(true);
-    setMessage("");
+    changeSmoothly(box.current, () => {
+      setIsLooking(true);
+      setMessage("");
+      setPlaceholders(hasSavedAnswer || wasAnswered ? "none" : "waiting");
+    });
     const result = await getSuggestions(studentId, line);
+    changeSmoothly(box.current, () => show(result));
+  }
+
+  function show(result: SuggestResult) {
     setIsLooking(false);
-    if ("message" in result) return setMessage(result.message);
-    if (result.tasks.length === 0) return setMessage("No clear tasks in this note.");
-    setTasks(result.tasks.map((task, index) => ({ ...task, id: `${line}-suggestion-${index + 1}` })));
+    setWasAnswered("tasks" in result);
+    if ("tasks" in result && result.tasks.length > 0) {
+      setPlaceholders("none");
+      setTasks(result.tasks.map((task, index) => ({ ...task, id: `${line}-suggestion-${index + 1}` })));
+      return;
+    }
+    setPlaceholders((now) => (now === "waiting" ? "leaving" : "none"));
+    setMessage("message" in result ? result.message : "No clear tasks in this note.");
   }
 
   function remove(id: string) {
@@ -51,20 +71,30 @@ export function SuggestTasks({ studentId, line, about }: Props) {
         onClick={() => (isOpen ? setTasks([]) : look())}
         className="h-11 shrink-0 cursor-pointer rounded-full px-3 font-medium text-quiet hover:bg-soft aria-disabled:cursor-default"
       >
-        {isLooking ? "Looking…" : isOpen ? "Hide suggestions" : "Suggest tasks"}
+        {isOpen ? "Hide suggestions" : isLooking && placeholders === "none" ? "Looking…" : "Suggest tasks"}
       </button>
-      <div className="w-full pl-3">
+      <div ref={box} className="w-full pl-3">
         <p role="status" className="text-quiet not-empty:pb-2">
-          {isOpen ? "Suggested by AI. Check before you add." : message}
+          {isOpen ? "Suggested by AI. Check before you add." : placeholders === "waiting" ? <ReadingText /> : message}
         </p>
         <div className="flex flex-col gap-2.5 not-empty:pb-3">
-          {tasks.map((task) => (
+          {placeholders !== "none" && (
+            <PlaceholderCards
+              isLeaving={placeholders === "leaving"}
+              onGone={() => changeSmoothly(box.current, () => setPlaceholders("none"))}
+            />
+          )}
+          {tasks.map((task, index) => (
             <SuggestedTask
               key={task.id}
               task={task}
               studentId={studentId}
               returnTo={[line]}
-              onAdded={() => remove(task.id)}
+              fadeDelay={index * 60}
+              onAdded={() => {
+                remove(task.id);
+                setWasAnswered(false); // A new open task means a new answer next time.
+              }}
               onIgnore={() => ignore(task.id)}
             />
           ))}

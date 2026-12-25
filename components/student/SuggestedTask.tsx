@@ -8,11 +8,12 @@ type Props = {
   task: Suggestion & { id: string };
   studentId: number;
   returnTo: string[];
+  fadeDelay: number; // So the cards come in one just after the other.
   onAdded: () => void;
   onIgnore: () => void;
 };
 
-export function SuggestedTask({ task, studentId, returnTo, onAdded, onIgnore }: Props) {
+export function SuggestedTask({ task, studentId, returnTo, fadeDelay, onAdded, onIgnore }: Props) {
   const { isSaving, problem, form: formProps } = useFormSave({ studentId, returnTo, onSaved: onAdded });
   const date = task.dueDate ? new Date(task.dueDate) : undefined;
 
@@ -20,7 +21,8 @@ export function SuggestedTask({ task, studentId, returnTo, onAdded, onIgnore }: 
     <form
       id={task.id}
       aria-label={`Suggested task: ${task.title}`}
-      className="flex flex-col gap-3 rounded-2xl bg-new p-3.5"
+      className="fade-in flex flex-col gap-3 rounded-2xl bg-new p-3.5"
+      style={{ animationDelay: `${fadeDelay}ms` }}
       {...formProps}
     >
       <p className="break-words text-quiet">From the note: “{task.quote}”</p>
