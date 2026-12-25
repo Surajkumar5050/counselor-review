@@ -1,8 +1,28 @@
-export default function WeeklyReviewPage() {
+// The weekly review: who needs you first, why, and what to do next.
+import { connection } from "next/server";
+import { NobodyNeedsYou } from "@/components/NobodyNeedsYou";
+import { OnTrackList } from "@/components/OnTrackList";
+import { ReviewHeader } from "@/components/ReviewHeader";
+import { ReviewedList } from "@/components/ReviewedList";
+import { StudentSection } from "@/components/StudentSection";
+import { WeekStrip } from "@/components/WeekStrip";
+import { loadReview } from "@/lib/review/loadReview";
+
+export default async function WeeklyReviewPage() {
+  await connection(); // Load on every visit, not once at build time.
+  const review = await loadReview();
+  const needsYou = review.urgent.length + review.thisWeek.length + review.checkInfo.length;
+
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold">Weekly review</h1>
-      <p className="mt-2">The student list will appear here.</p>
-    </main>
+    <>
+      <ReviewHeader weekOf={review.weekOf} reviewed={review.reviewed.length} total={review.total} />
+      <WeekStrip days={review.days} />
+      {needsYou === 0 && <NobodyNeedsYou />}
+      <StudentSection title="Urgent" rows={review.urgent} size="large" />
+      <StudentSection title="This week" rows={review.thisWeek} size="medium" />
+      <StudentSection title="Check their info" rows={review.checkInfo} size="small" />
+      <OnTrackList rows={review.onTrack} />
+      <ReviewedList rows={review.reviewed} />
+    </>
   );
 }
