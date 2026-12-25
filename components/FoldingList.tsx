@@ -7,7 +7,7 @@ type Props = { title: string; note?: string; children: ReactNode };
 export function FoldingList({ title, note, children }: Props) {
   return (
     <details className="group overflow-hidden rounded-[18px] bg-white">
-      <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 rounded-[18px] px-4 py-2 hover:bg-highlight focus-visible:-outline-offset-3 lg:px-[26px] [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 rounded-[18px] px-4 py-2 group-open:rounded-b-none hover:bg-highlight focus-visible:-outline-offset-3 lg:px-[26px] [&::-webkit-details-marker]:hidden">
         <Arrow />
         <span>
           <strong className="font-semibold">{title}</strong>{" "}

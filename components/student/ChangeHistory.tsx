@@ -6,7 +6,7 @@ import { UndoButton } from "../saving/UndoButton";
 export function ChangeHistory({ studentId, changes }: { studentId: number; changes: ChangeLine[] }) {
   return (
     <details id={`history-${studentId}`} className="group rounded-[18px] bg-white">
-      <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 rounded-[18px] px-4 font-heading text-[19px] font-bold tracking-tight hover:bg-highlight focus-visible:-outline-offset-3 lg:px-[26px] lg:text-xl [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 rounded-[18px] px-4 font-heading group-open:rounded-b-none text-[19px] font-bold tracking-tight hover:bg-highlight focus-visible:-outline-offset-3 lg:px-[26px] lg:text-xl [&::-webkit-details-marker]:hidden">
         <Arrow />
         <h2>History</h2>
       </summary>

@@ -15,7 +15,7 @@ export function PhoneFold({ title, children }: { title: string; children: ReactN
           aria-expanded={isOpen}
           aria-controls={contentId}
           onClick={() => setIsOpen(!isOpen)}
-          className="group flex min-h-[54px] w-full cursor-pointer items-center gap-3 rounded-[18px] px-4 hover:bg-highlight focus-visible:-outline-offset-3 lg:hidden"
+          className="group flex min-h-[54px] w-full cursor-pointer items-center gap-3 rounded-[18px] px-4 hover:bg-highlight aria-expanded:rounded-b-none focus-visible:-outline-offset-3 lg:hidden"
         >
           <Arrow />
           {title}
