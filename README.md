@@ -9,7 +9,7 @@ All student records are fictional.
 
 ```bash
 npm install
-cp .env.example .env   # then fill in the two connection strings. The AI key is optional
+cp .env.example .env   # then fill in the two connection strings. The AI key and CRON_SECRET are optional
 npx prisma generate
 npm run db:migrate     # create the tables
 npm run db:seed        # add 36 demo students
@@ -19,8 +19,8 @@ npm run dev
 Then open http://localhost:3000. To check the database, open
 http://localhost:3000/api/health.
 
-`npm run db:seed` clears everything and adds a fresh set, with dates counted from
-today. The students are in `prisma/demo-students`.
+`npm run db:seed` resets the demo: it clears everything and adds a fresh set, with
+dates counted from today. The students are in `prisma/demo-students`.
 
 Upcoming MCAT dates are also counted from today, so they won't always match a
 real test day. The real test only runs January to September. Past MCAT dates
@@ -87,7 +87,6 @@ Every form goes the same way:
   one change, so one undo brings them back.
 - Session times are typed in US Eastern and saved as the exact moment.
 - If the record was changed again later, undo leaves it alone and says so.
-- When saving fails, the log says what failed, with no names or notes.
 
 ## Suggested tasks
 
@@ -112,6 +111,28 @@ suggestions aren't turned on, and everything else works.
 - One call waits 15 seconds at most and is never repeated by itself.
 - It has its own route, `app/api/suggest-tasks`, because server actions wait for
   each other and a slow answer would hold up saving.
+
+## The public demo
+
+**Reset.** Every night at 4 am US Eastern, Vercel Schedules calls
+`app/api/reset-demo` (the time is in `vercel.json`). It only runs with
+`CRON_SECRET`. On the free plan it starts between 4:00 and 4:15, and Vercel says a
+run can sometimes be late. `npm run db:seed` does the same by hand.
+
+- Both use `lib/demo/resetDemoData.ts`. It is one transaction, so if anything
+  fails, the old data stays.
+- Students always get the same ids, so links keep working.
+- The daily limits are not reset.
+
+**Limits.** 300 saves a day per visitor, counting undo and Mark reviewed
+(`lib/saving/takeSave.ts`). 30 tasks, 30 contacts and 30 sessions per student, 100
+characters for a task and 1,000 for a note (`lib/saving/formRules.ts`). Visitors
+are counted with a code that changes daily, never their address.
+
+**Error logs.** `lib/logProblem.ts` logs what failed, the kind of error, the time
+and a short id. The visitor sees the same id. The full error is never logged,
+because it can hold names, notes or the database address. For a page that can't
+load, Next adds a line of its own with the same id and none of the original error.
 
 ## Build plan
 
