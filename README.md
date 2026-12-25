@@ -145,7 +145,7 @@ load, Next adds a line of its own with the same id and none of the original erro
 - [x] 7. Undo
 - [x] 8. Other actions: tasks, dates, sessions, fix info
 - [x] 9. Suggest tasks from session notes, using AI. The counselor approves or edits every suggestion before it saves. The ranking stays rule based.
-- [ ] 10. Demo reset, limits and safe error logs
+- [x] 10. Demo reset, limits and safe error logs
 - [ ] 11. Phone and keyboard pass
 - [ ] 12. Playwright test of the main flow
 - [ ] 13. Final README and live check
