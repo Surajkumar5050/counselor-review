@@ -1,158 +1,141 @@
 # Counselor review
 
-A weekly review tool for medical school admissions counselors. It shows
-which students need attention first, why, and what to do next.
+Maya's application was due yesterday. Ana has an interview tomorrow and hasn't
+practiced. Devon's essay is 12 days late. A counselor has 36 students like this and
+about 20 minutes a week. This tool tells them who to call first.
 
-All student records are fictional.
+It's a weekly review page for med school admissions counselors, who do this today from
+memory and a spreadsheet.
 
-## Run it locally
+Try it: https://counselor-review.vercel.app
+
+There's no login and every student is made up. Click anything you like, it all
+resets at 4 am Eastern.
+
+![The weekly review, with Maya, Ana and Marcus under Urgent](docs/weekly-review.png)
+
+## Who comes first, and why
+
+Maya is one day late and Devon is twelve, but Maya is on top. Her deadline belongs to
+a school, and she can't move it. Devon's essay date was agreed with his counselor, so
+the two of them can pick a new one.
+
+I wrote the whole order down as six rules. The first one that fits decides your place
+in the list, and the others show up as extra reasons.
+
+1. A school deadline that was missed or is within 7 days, or an MCAT or interview
+   within 3 days with no prep session
+2. A late task, most days late first
+3. An MCAT or interview within 14 days with no prep session
+4. No contact for 21 days
+5. Something important is missing or doesn't match
+6. On track
+
+Ana and Priya have the same problem, no prep session. Ana's interview is tomorrow, so
+she's urgent. Priya's MCAT is 12 days away, so she can wait until after the urgent
+calls.
+
+Each student gets a reason in words, like "Personal statement draft 12 days late". I
+didn't want a score. "Devon: 74" doesn't tell you to ask about his essay.
+
+Some records are wrong on purpose, because real ones are. Zoe has two MCAT dates.
+Tasha is marked as gap year but graduates in May. The page doesn't pick a side. It
+shows what doesn't match and gives you a button to fix it.
+
+If you mark Caleb reviewed on Monday, he's gone until next Monday. But if something
+new comes up on Wednesday, he's back on Wednesday, with a line saying it's new. I
+didn't want a missed deadline to sit there unseen until Monday.
+
+## What I changed my mind about
+
+My first design was a table. It was tidy and it felt like the same spreadsheet
+counselors already have. Every row looked the same, so Maya's missed deadline had the
+same weight as Noah's missing test date. I split the list into Urgent, This week and
+Check their info, gave the urgent students bigger text, and folded the 26 who are fine
+into one line.
+
+## On a phone
+
+The list becomes one student after another, with buttons big enough for a thumb. Maya,
+Ana and Marcus come first, so you see the urgent ones before you scroll. Forms slide up
+from the bottom. On a student's page the profile, goals and their own words stay closed
+until you tap them, so it isn't a long scroll.
+
+## What I left out
+
+Essay editing, AMCAS activities and a separate sessions page. I wanted the 20 minutes
+to work before I added a second job.
+
+There's no AI in the ranking. A counselor should be able to say why Maya is first
+without asking a model. I use it in one small place. Session notes look like this one
+of Ana's: "debrief colorado. felt ok, froze on 'tell me about a failure'. needs 2-3
+stories ready". There's a task in there, and it's easy to forget. So each note has a
+button that suggests tasks and quotes the words they came from. Nothing is saved until
+the counselor adds it.
+
+## What isn't perfect
+
+- Ben is above Caleb because his activities list is one day late. Caleb hasn't had
+  any contact for 31 days. The rules put late work first, and I'm not sure a counselor
+  would agree with me there.
+- I haven't watched a real counselor use this. Numbers like 21 days without contact
+  are my best guess. They're all in `lib/ranking/limits.ts`, so they're quick to change.
+- Everyone who opens the link shares the same 36 students. If someone else is clicking
+  around, you'll see their changes. Real students would need a login first.
+- I tried the task suggestions on 8 notes and 7 came out right. In the other one it
+  turned one essay job into two tasks.
+- Upcoming MCAT dates are counted from today, so they won't match real test days.
+- The browser test only uses Chromium, and I haven't tried the app with a real screen
+  reader.
+
+## What I'd do next
+
+Sit with a counselor during a real weekly review and watch where they stop. Check my
+numbers with them, starting with the 21 days. Then add a login, so each counselor sees
+only their own students.
+
+## Run it
+
+You need Node (I use 24) and an empty Postgres database. Mine is on Supabase, which
+gives you two addresses. With a plain Postgres, use the same one twice. Seeding clears
+the database first, so don't point it at one you care about.
 
 ```bash
 npm install
-cp .env.example .env   # then fill in the two connection strings. The AI key and CRON_SECRET are optional
+cp .env.example .env   # fill in the two database addresses, the other two are optional
 npx prisma generate
-npm run db:migrate     # create the tables
-npm run db:seed        # add 36 demo students
+npm run db:migrate
+npm run db:seed        # adds the 36 students, with dates counted from today
 npm run dev
 ```
 
-Then open http://localhost:3000. To check the database, open
-http://localhost:3000/api/health.
-
-`npm run db:seed` resets the demo: it clears everything and adds a fresh set, with
-dates counted from today. The students are in `prisma/demo-students`.
-
-Upcoming MCAT dates are also counted from today, so they won't always match a
-real test day. The real test only runs January to September. Past MCAT dates
-always fall in those months.
-
-## Check it
+To check it:
 
 ```bash
-npm test          # ranking rules, what the pages show, undo, bad input and AI answers
-npm run ranking   # print the ranked list from the database
-npm run suggestions   # ask the real AI about 8 notes and compare (needs the key)
-npm run lint
-npm run build
-npm run test:e2e  # the main flow in a real browser, at desktop and phone size
+npm test               # the ranking rules, saving, undo and bad input
+npm run ranking        # prints the list in order, to compare with the page
+npm run test:e2e       # logs a call with Caleb, reviews him and undoes it, in a browser
+npm run suggestions    # asks the real AI about the 8 notes, which costs a little money
 ```
 
-The browser test needs `npx playwright install chromium` once. It clears its
-database, so it has its own: `npm run test:db` starts a small Postgres on your
-computer, with no Docker (`npx prisma dev stop counselor-review-test` stops it).
-`playwright.config.ts` stops with an error if the address isn't on this computer, so
-it can't reach the live one. It has no AI key, so it never calls the AI.
+The browser test needs `npx playwright install chromium` once. It starts its own small
+database on your computer and refuses to run on any other. GitHub runs it on every push,
+along with lint, types and the unit tests.
 
-## How the ranking works
+## Where to look in the code
 
-The rules are plain code in `lib/ranking`, with no AI and no scores.
+It's Next.js, TypeScript, Tailwind and Prisma, running on Vercel.
 
-1. A school deadline missed or within 7 days, or an MCAT or interview within 3 days with no prep session booked
-2. A late task, most days late first
-3. An MCAT or interview within 14 days with no prep session booked
-4. No contact for 21 days or more
-5. Important info missing or conflicting
-6. On track
+- `lib/ranking`: the six rules, with no database code
+- `lib/review` and `lib/student`: what the two pages show
+- `components`: how they look
+- `lib/saving`: every form, the history and undo
+- `lib/suggestions`: the AI part, up to 10 notes a day per visitor
+- `lib/demo`: the nightly reset
+- `prisma`: the tables and the 36 students
+- `e2e`: the browser test
 
-A session held in the last 7 days also counts as prep.
+## How I built it
 
-The first rule that matches sets a student's position. The rest show as extra
-reasons. Ties go to the earliest date, then the longest without contact, then
-name. The day limits are all in `lib/ranking/limits.ts`.
-
-## The review page
-
-`app/page.tsx` shows the page. `lib/review` loads the students, ranks them and
-sorts them into sections, and `components` draws each part. Every action
-button opens a short form, and Mark reviewed saves in one click.
-
-Mark reviewed saves the reasons the student had at that moment. If a new reason
-comes up in the same week, they return to the list. Every review starts fresh on
-Monday, US Eastern time.
-
-## The student page
-
-Clicking a name opens `app/students/[id]/page.tsx`. `lib/student` loads one
-student and sorts their tasks, dates, notes and profile. The reasons come from
-the same ranking code as the review page.
-
-## Saving and undo
-
-Every form goes the same way:
-
-1. `lib/saving/checkForm.ts` checks what the browser sent, with zod.
-2. `lib/saving/planEdit.ts` decides what changes, or why it can't. It has no
-   database code, so the tests rank its result with the real ranking rules.
-3. `lib/saving/save.ts` saves it. `records.ts` knows how to read and change each
-   table, and undo uses it too.
-
-- Each change saves together with its line in the `changes` table, or not at all.
-- Each form has its own id, so sending it twice saves it once.
-- Nothing is deleted. Undo puts the old values back, or hides something that was
-  added, and adds its own line to the history.
-- Fixing an MCAT date hides the wrong one. All of a student's MCAT dates count as
-  one change, so one undo brings them back.
-- Session times are typed in US Eastern and saved as the exact moment.
-- If the record was changed again later, undo leaves it alone and says so.
-
-## Suggested tasks
-
-Each session or contact with a note has a "Suggest tasks" button. It asks Claude
-Haiku 5.5 for up to 3 tasks. The counselor edits, adds or ignores each one. Add
-goes through the same form, history and undo as any other task. The AI never
-saves anything, and it has no part in the ranking.
-
-It needs `ANTHROPIC_API_KEY` in `.env` and on Vercel. Without it, the button says
-suggestions aren't turned on, and everything else works.
-
-- `lib/suggestions/prompt.ts` has the rules and what is sent: the note, its date,
-  today's date and the titles of open tasks. We add no name, school or score. The
-  note goes as it was written.
-- `checkAnswer.ts` checks every answer. A task is dropped if its quote isn't in
-  the note or it is already open. A due date is left empty unless the note has
-  the words for it.
-- `suggestTasks.ts` is the whole flow. The tests run it with a fake AI.
-- `store.ts` keeps answers, so the same note is not paid for twice. It also holds
-  the limits: 10 a day for one visitor and 50 a day for everyone. Visitors are
-  counted with a code that changes daily, never their address.
-- One call waits 15 seconds at most and is never repeated by itself.
-- It has its own route, `app/api/suggest-tasks`, because server actions wait for
-  each other and a slow answer would hold up saving.
-
-## The public demo
-
-**Reset.** Every night at 4 am US Eastern, Vercel Schedules calls
-`app/api/reset-demo` (the time is in `vercel.json`). It only runs with
-`CRON_SECRET`. On the free plan it starts between 4:00 and 4:15, and Vercel says a
-run can sometimes be late. `npm run db:seed` does the same by hand.
-
-- Both use `lib/demo/resetDemoData.ts`. It is one transaction, so if anything
-  fails, the old data stays.
-- Students always get the same ids, so links keep working.
-- The daily limits are not reset.
-
-**Limits.** 300 saves a day per visitor, counting undo and Mark reviewed
-(`lib/saving/takeSave.ts`). 30 tasks, 30 contacts and 30 sessions per student, 100
-characters for a task and 1,000 for a note (`lib/saving/formRules.ts`). Visitors
-are counted with a code that changes daily, never their address.
-
-**Error logs.** `lib/logProblem.ts` logs what failed, the kind of error, the time
-and a short id. The visitor sees the same id. The full error is never logged,
-because it can hold names, notes or the database address. For a page that can't
-load, Next adds a line of its own with the same id and none of the original error.
-
-## Build plan
-
-- [x] 1. Bare app, live on Vercel
-- [x] 2. Tables and 36 fictional students
-- [x] 3. Ranking rules with tests
-- [x] 4. Weekly review list, after a design sketch
-- [x] 5. Student page
-- [x] 6. Log contact and Reviewed, with history
-- [x] 7. Undo
-- [x] 8. Other actions: tasks, dates, sessions, fix info
-- [x] 9. Suggest tasks from session notes, using AI. The counselor approves or edits every suggestion before it saves. The ranking stays rule based.
-- [x] 10. Demo reset, limits and safe error logs
-- [x] 11. Phone and keyboard pass
-- [x] 12. Playwright test of the main flow
-- [ ] 13. Final README and live check
+I built this with Claude Code. I decided the ranking rules, what to leave out and how it
+should look, and checked each step on the live site before starting the next one.
