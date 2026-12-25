@@ -33,7 +33,12 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
         <div className={column}>
           <TaskSection tasks={page.tasks} />
           <DateSection dates={page.dates} />
-          <HistorySection studentId={page.review.id} studentName={page.review.name} history={page.history} />
+          <HistorySection
+            studentId={page.review.id}
+            studentName={page.review.name}
+            history={page.history}
+            hasLogButton={page.review.reason.button !== "Log contact"}
+          />
         </div>
         <div className={`${column} lg:col-start-2 lg:row-span-2 lg:row-start-1`}>
           <PhoneFold title="Profile">

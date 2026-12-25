@@ -6,20 +6,23 @@ import { SmallFold } from "./SmallFold";
 
 const shownAtFirst = 3;
 
-type Props = { studentId: number; studentName: string; history: Line[] };
+// The button is left out when the main button at the top already says Log contact.
+type Props = { studentId: number; studentName: string; history: Line[]; hasLogButton: boolean };
 
-export function HistorySection({ studentId, studentName, history }: Props) {
+export function HistorySection({ studentId, studentName, history, hasLogButton }: Props) {
   const older = history.slice(shownAtFirst);
 
   return (
     <Section
       title="Sessions and contacts"
       button={
-        <LogContactButton
-          studentId={studentId}
-          studentName={studentName}
-          className="-my-1.5 -mr-3 h-11 shrink-0 rounded-full px-3 font-semibold text-accent hover:bg-soft"
-        />
+        hasLogButton && (
+          <LogContactButton
+            studentId={studentId}
+            studentName={studentName}
+            className="-my-1.5 -mr-3 h-11 shrink-0 rounded-full px-3 font-semibold text-accent hover:bg-soft"
+          />
+        )
       }
     >
       {history.length === 0 && <p className="py-2 text-quiet">No sessions or contacts yet</p>}
