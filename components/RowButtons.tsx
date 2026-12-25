@@ -1,13 +1,15 @@
-// The buttons on each student's row. They are switched off until the steps that make them work.
+// The buttons on each student's row and on their own page.
+import { RowSaveButton } from "./saving/RowSaveButton";
 import type { RowSize } from "./StudentRow";
 
-type Props = { studentName: string; size: RowSize };
+type Props = { studentId: number; studentName: string; size: RowSize };
 
-const shape = "h-[46px] rounded-full whitespace-nowrap disabled:cursor-not-allowed";
+const shape = "h-[46px] rounded-full whitespace-nowrap";
 const heights = { large: "", medium: "lg:h-10", small: "lg:h-9 lg:text-[15px]" };
 
 // What to do next, like "Book session". Solid for urgent students, outlined for the rest.
-export function ActionButton({ label, studentName, size }: Props & { label: string | null }) {
+// Switched off until the step that makes it work.
+export function ActionButton({ label, studentName, size }: Omit<Props, "studentId"> & { label: string | null }) {
   const color =
     size === "large" ? "border-accent bg-accent text-white lg:text-[17px]" : "border-outline bg-white text-accent";
   return (
@@ -16,23 +18,22 @@ export function ActionButton({ label, studentName, size }: Props & { label: stri
       disabled
       aria-label={`${label} for ${studentName}`}
       title="Not ready yet"
-      className={`flex-1 border-[1.5px] px-1.5 text-base font-semibold lg:w-[166px] lg:flex-none ${shape} ${heights[size]} ${color}`}
+      className={`flex-1 border-[1.5px] px-1.5 text-base font-semibold disabled:cursor-not-allowed lg:w-[166px] lg:flex-none ${shape} ${heights[size]} ${color}`}
     >
       {label}
     </button>
   );
 }
 
-export function MarkReviewedButton({ studentName, size }: Props) {
+export function MarkReviewedButton({ studentId, studentName, size }: Props) {
   return (
-    <button
-      type="button"
-      disabled
+    <RowSaveButton
+      does="mark reviewed"
+      studentId={studentId}
       aria-label={`Mark reviewed: ${studentName}`}
-      title="Not ready yet"
-      className={`bg-soft px-2 min-[360px]:px-3.5 text-[15px] font-medium text-quiet group-has-[a:focus]:bg-white group-data-new:bg-white ${shape} ${heights[size]}`}
+      className={`bg-soft hover:bg-highlight px-2 min-[360px]:px-3.5 text-[15px] font-medium text-quiet group-has-[a:focus]:bg-white group-data-new:bg-white ${shape} ${heights[size]}`}
     >
       Mark reviewed
-    </button>
+    </RowSaveButton>
   );
 }

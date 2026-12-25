@@ -1,6 +1,7 @@
 // Students already reviewed this week. They come back on Monday, or sooner if something new comes up.
 import type { ReviewRow } from "@/lib/review/buildReview";
 import { FoldingList, ListRow } from "./FoldingList";
+import { RowSaveButton } from "./saving/RowSaveButton";
 import { StudentLink } from "./StudentLink";
 
 export function ReviewedList({ rows }: { rows: ReviewRow[] }) {
@@ -15,15 +16,14 @@ export function ReviewedList({ rows }: { rows: ReviewRow[] }) {
             <h3 className="font-semibold">
               <StudentLink id={row.id} name={row.name} />
             </h3>
-            <button
-              type="button"
-              disabled
+            <RowSaveButton
+              does="undo review"
+              studentId={row.id}
               aria-label={`Undo reviewed for ${row.name}`}
-              title="Not ready yet"
-              className="h-[46px] rounded-full px-3 font-semibold text-accent disabled:cursor-not-allowed lg:h-9"
+              className="h-[46px] rounded-full px-3 font-semibold text-accent hover:bg-soft lg:h-9"
             >
               Undo
-            </button>
+            </RowSaveButton>
           </ListRow>
         ))}
       </ul>

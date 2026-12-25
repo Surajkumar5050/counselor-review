@@ -9,6 +9,8 @@ export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
 
   return (
     <section
+      id={`buttons-${review.id}`}
+      tabIndex={-1} // So the keyboard can come back here after a save.
       aria-label={isOnTrack ? "On track" : "Why they need you"}
       className="flex flex-col gap-3 rounded-[18px] bg-white px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-[26px] lg:py-5"
     >
@@ -26,7 +28,7 @@ export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
       </div>
       <div className="flex gap-2 min-[360px]:gap-2.5">
         {review.reason.button && <ActionButton label={review.reason.button} studentName={review.name} size={size} />}
-        {!review.isReviewed && <MarkReviewedButton studentName={review.name} size={size} />}
+        {!review.isReviewed && <MarkReviewedButton studentId={review.id} studentName={review.name} size={size} />}
       </div>
     </section>
   );

@@ -37,7 +37,10 @@ function ConflictingValues({ values, conflict }: { values: string[]; conflict: s
     <>
       <p className="flex flex-wrap gap-2">
         {values.map((value) => (
-          <span key={value} className="rounded-lg border-[1.5px] border-outline px-2 py-0.5 font-semibold whitespace-nowrap">
+          <span
+            key={value}
+            className="rounded-lg border-[1.5px] border-outline px-2 py-0.5 font-semibold whitespace-nowrap"
+          >
             {value}
           </span>
         ))}

@@ -24,9 +24,9 @@ export function ListRow({ studentId, children }: { studentId: number; children: 
   return (
     <li
       id={`student-${studentId}`}
-      className="flex min-h-14 break-inside-avoid items-center justify-between gap-3 border-t border-line px-2.5 py-1 has-[a:focus]:bg-highlight lg:min-h-[52px]"
+      className="student-row break-inside-avoid border-t border-line has-[a:focus]:bg-highlight"
     >
-      {children}
+      <div className="flex min-h-14 items-center justify-between gap-3 px-2.5 py-1 lg:min-h-[52px]">{children}</div>
     </li>
   );
 }

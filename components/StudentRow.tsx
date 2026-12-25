@@ -19,25 +19,29 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
     <li
       id={`student-${row.id}`}
       data-new={row.newSince ? true : undefined}
-      className={`group grid grid-cols-1 items-center gap-x-6 gap-y-px border-line px-4 pt-2.5 pb-2 not-first:border-t has-[a:focus]:bg-highlight lg:grid-cols-[200px_1fr_auto] lg:px-[26px] data-new:bg-new ${style.row}`}
+      className="student-row group border-line not-first:border-t has-[a:focus]:bg-highlight data-new:bg-new"
     >
-      <div className="flex flex-wrap items-baseline gap-x-2.5 lg:block">
-        <h3 className={`font-heading leading-tight font-bold tracking-tight ${style.name}`}>
-          <StudentLink id={row.id} name={row.name} />
-        </h3>
-        <p className="text-[15px] text-quiet">{row.stage}</p>
-      </div>
-      <div className="text-[15px] text-quiet">
-        {row.newSince && <p className="font-semibold text-accent">New since your review on {row.newSince}</p>}
-        <p className={`leading-snug text-balance text-ink ${style.reason}`}>
-          <ReasonText reason={row.reason} />
-        </p>
-        {row.also.length > 0 && <p>Also: {row.also.join(", ")}</p>}
-        {row.seenBefore.length > 0 && <p>You saw before: {row.seenBefore.join(", ")}</p>}
-      </div>
-      <div className="mt-[7px] flex gap-2 min-[360px]:gap-2.5 lg:mt-0">
-        <ActionButton label={row.reason.button} studentName={row.name} size={size} />
-        <MarkReviewedButton studentName={row.name} size={size} />
+      <div
+        className={`grid grid-cols-1 items-center gap-x-6 gap-y-px px-4 pt-2.5 pb-2 lg:grid-cols-[200px_1fr_auto] lg:px-[26px] ${style.row}`}
+      >
+        <div className="flex flex-wrap items-baseline gap-x-2.5 lg:block">
+          <h3 className={`font-heading leading-tight font-bold tracking-tight ${style.name}`}>
+            <StudentLink id={row.id} name={row.name} />
+          </h3>
+          <p className="text-[15px] text-quiet">{row.stage}</p>
+        </div>
+        <div className="text-[15px] text-quiet">
+          {row.newSince && <p className="font-semibold text-accent">New since your review on {row.newSince}</p>}
+          <p className={`leading-snug text-balance text-ink ${style.reason}`}>
+            <ReasonText reason={row.reason} />
+          </p>
+          {row.also.length > 0 && <p>Also: {row.also.join(", ")}</p>}
+          {row.seenBefore.length > 0 && <p>You saw before: {row.seenBefore.join(", ")}</p>}
+        </div>
+        <div className="mt-[7px] flex gap-2 min-[360px]:gap-2.5 lg:mt-0">
+          <ActionButton label={row.reason.button} studentName={row.name} size={size} />
+          <MarkReviewedButton studentId={row.id} studentName={row.name} size={size} />
+        </div>
       </div>
     </li>
   );
