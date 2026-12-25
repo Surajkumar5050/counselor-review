@@ -30,18 +30,25 @@ export type ReviewRow = {
 export function buildReview(students: StudentToReview[], today: Date) {
   const rows = rankStudents(students, today).map((ranked) => toRow(ranked, today));
   const waiting = rows.filter((row) => !row.isReviewed);
+  const reviewed = rows.filter((row) => row.isReviewed);
+
+  // A review doesn't solve an urgent problem, so those students stay in Urgent, after the ones not reviewed yet.
+  const urgent = [...waiting, ...reviewed].filter((row) => row.rule === 1);
+  const thisWeek = waiting.filter((row) => row.rule >= 2 && row.rule <= 4);
+  const checkInfo = waiting.filter((row) => row.rule === 5);
 
   return {
     weekOf: longDate(mondayOf(today)),
     total: rows.length,
-    needYou: waiting.filter((row) => row.rule !== 6).length,
+    needYou: urgent.length + thisWeek.length + checkInfo.length,
+    reviewedCount: reviewed.length,
     days: nextSevenDays(students, today),
     toFind: rows.map(({ id, name, reason }) => ({ id, name, reason: reason.text })), // Everyone, for the find box.
-    urgent: waiting.filter((row) => row.rule === 1),
-    thisWeek: waiting.filter((row) => row.rule >= 2 && row.rule <= 4),
-    checkInfo: waiting.filter((row) => row.rule === 5),
+    urgent,
+    thisWeek,
+    checkInfo,
     onTrack: waiting.filter((row) => row.rule === 6),
-    reviewed: rows.filter((row) => row.isReviewed), // In ranking order too, so the ones still urgent come first.
+    reviewed: reviewed.filter((row) => row.rule !== 1),
   };
 }
 
@@ -57,10 +64,10 @@ export function reasonsToSave(student: StudentToReview, today: Date) {
   return [mainReason, ...otherReasons].filter((reason) => !isOnTrack(reason)).map(reasonName);
 }
 
-// What is still urgent if this student is marked reviewed now, like "Burrell secondary is still missed". Or null.
-export function stillUrgent(student: StudentToReview, today: Date) {
+// What has to happen before this student leaves Urgent, like "Burrell secondary is fixed". Null when nothing is urgent.
+export function urgentUntil(student: StudentToReview, today: Date) {
   const [{ mainReason }] = rankStudents([student], today);
-  return mainReason.stillOpen ?? null;
+  return mainReason.fixedWhen ?? null;
 }
 
 function toRow({ student, mainReason, otherReasons }: RankedStudent<StudentToReview>, today: Date): ReviewRow {

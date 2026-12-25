@@ -1,8 +1,8 @@
 // How ranked students are sorted into the sections of the weekly review page.
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { booked, contact, day, deadline, held, interview, makeStudent, mcat, task, today } from "../ranking/testHelpers";
 import type { StudentToRank } from "../ranking/types";
-import { buildReview, reasonsToSave, stillUrgent, type StudentToReview } from "./buildReview";
+import { buildReview, reasonsToSave, urgentUntil, type StudentToReview } from "./buildReview";
 
 let nextId = 1;
 
@@ -119,26 +119,51 @@ test("a deadline that was close and is now missed counts as new", () => {
   expect(names(review.urgent)).toEqual(["Maya"]);
 });
 
-test("a reviewed student with an urgent problem comes first in Reviewed, until it's fixed", () => {
-  const reviewed = { lastReviewedAt: thisMonday, reasonsAtReview: ["Burrell secondary", "Essay"] };
+describe("a reviewed student with an urgent problem", () => {
+  const reviewed = { lastReviewedAt: thisMonday, reasonsAtReview: ["Burrell secondary", "No contact"] };
   const missed = deadline("Burrell secondary", -1);
-  const devon = student("Devon", { tasks: [task("Essay", -5)], ...reviewed });
-  const before = buildReview([devon, student("Maya", { keyDates: [missed], ...reviewed })], today);
-  expect(names(before.reviewed)).toEqual(["Maya", "Devon"]);
-  expect(before.reviewed.map((row) => row.rule === 1)).toEqual([true, false]);
-  expect(before.reviewed[0].form?.name).toBe("Update deadline");
+  const sent = { ...missed, completedAt: today };
+  const quiet = { sessions: [held(-24)] }; // No contact for 24 days, like Maya.
+  const marcus = student("Marcus", { keyDates: [deadline("Mercer secondary", 4)] });
+  const maya = (changes: Partial<StudentToReview>) => student("Maya", { keyDates: [missed], ...quiet, ...reviewed, ...changes });
 
-  const fixed = student("Maya", { keyDates: [{ ...missed, completedAt: today }], ...reviewed });
-  expect(buildReview([devon, fixed], today).reviewed.filter((row) => row.rule === 1)).toEqual([]);
+  test("stays in Urgent, after those not reviewed yet, and in one place only", () => {
+    const review = buildReview([maya({}), marcus], today);
+    expect(names(review.urgent)).toEqual(["Marcus", "Maya"]);
+    expect(review.urgent.map((row) => row.isReviewed)).toEqual([false, true]);
+    expect(review.urgent[1].form?.name).toBe("Update deadline");
+    expect(review.reviewed).toEqual([]);
+  });
+
+  test("counts as reviewed, and still as someone who needs you", () => {
+    const before = buildReview([maya({ lastReviewedAt: null }), marcus], today);
+    const after = buildReview([maya({}), marcus], today);
+    expect([before.needYou, before.reviewedCount, before.urgent.length]).toEqual([2, 0, 2]);
+    expect([after.needYou, after.reviewedCount, after.urgent.length]).toEqual([2, 1, 2]);
+  });
+
+  test("moves to Reviewed once it's fixed, if everything else was there at the review", () => {
+    const review = buildReview([maya({ keyDates: [sent] }), marcus], today);
+    expect(names(review.urgent)).toEqual(["Marcus"]);
+    expect(names(review.reviewed)).toEqual(["Maya"]);
+    expect(review.needYou).toBe(1);
+  });
+
+  test("shows as new in the right group once it's fixed, if something else came up since", () => {
+    const review = buildReview([maya({ keyDates: [sent], tasks: [task("Essay", -1)] })], today);
+    expect(names(review.thisWeek)).toEqual(["Maya"]);
+    expect(review.thisWeek[0]).toMatchObject({ newSince: "Monday", isReviewed: false });
+    expect(review.reviewed).toEqual([]);
+  });
 });
 
-test("the message after a review names what is still urgent, and nothing else", () => {
-  const still = (changes: Partial<StudentToReview>) => stillUrgent(student("Test", changes), today);
-  expect(still({ keyDates: [deadline("Burrell secondary", -1)] })).toBe("Burrell secondary is still missed");
-  expect(still({ keyDates: [deadline("Mercer secondary", 4)] })).toBe("Mercer secondary is still due in 4 days");
-  expect(still({ keyDates: [interview("OHSU interview", 1)] })).toBe("OHSU interview still has no prep session");
-  expect(still({ tasks: [task("Essay", -12)] })).toBeNull();
-  expect(still({})).toBeNull();
+test("what has to happen before an urgent student leaves Urgent", () => {
+  const until = (changes: Partial<StudentToReview>) => urgentUntil(student("Test", changes), today);
+  expect(until({ keyDates: [deadline("Burrell secondary", -1)] })).toBe("Burrell secondary is fixed");
+  expect(until({ keyDates: [deadline("Mercer secondary", 4)] })).toBe("Mercer secondary is submitted");
+  expect(until({ keyDates: [interview("OHSU interview", 1)] })).toBe("OHSU interview has a prep session");
+  expect(until({ tasks: [task("Essay", -12)] })).toBeNull();
+  expect(until({})).toBeNull();
 });
 
 test("a reviewed student who is now on track stays in Reviewed", () => {

@@ -43,8 +43,12 @@ Tasha is marked as gap year but graduates in May. The page doesn't pick a side. 
 shows what doesn't match and gives you a button to fix it.
 
 If you mark Caleb reviewed on Monday, he's gone until next Monday. But if something
-new comes up on Wednesday, he's back on Wednesday, with a line saying it's new. I
-didn't want a missed deadline to sit there unseen until Monday.
+new comes up on Wednesday, he's back on Wednesday, with a line saying it's new.
+
+Maya is different. Marking her reviewed doesn't send her application, so she stays in
+Urgent with a small "Reviewed" beside her, under the ones I haven't looked at yet. She
+only leaves when the deadline is submitted or moved. At first she went into the closed
+list with everyone else, and it looked like the problem was gone.
 
 ## What I changed my mind about
 

@@ -22,7 +22,7 @@ export function SaveMessage({ message, onClose }: { message: Message; onClose: (
     if (hadFocus) focusFirst(returnTo);
   }
 
-  // BackLink makes this much room on a phone, so a long message never covers it.
+  // On a phone, BackLink and the find box make room for this height, so a long message never covers them.
   useLayoutEffect(() => {
     document.documentElement.style.setProperty("--message-height", `${box.current?.offsetHeight ?? 0}px`);
   }, []);

@@ -39,9 +39,15 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
           <AlsoLine also={row.also} />
           {row.seenBefore.length > 0 && <p>You saw before: {row.seenBefore.join(", ")}</p>}
         </div>
-        <div className="mt-[7px] flex gap-2 min-[360px]:gap-2.5 lg:mt-0">
+        <div className="mt-[7px] flex gap-2 max-[359px]:flex-wrap min-[360px]:gap-2.5 lg:mt-0">
           <ActionButton form={row.form} studentId={row.id} studentName={row.name} size={size} />
-          <MarkReviewedButton studentId={row.id} studentName={row.name} size={size} />
+          <MarkReviewedButton
+            studentId={row.id}
+            studentName={row.name}
+            size={size}
+            isUrgent={row.rule === 1}
+            isReviewed={row.isReviewed}
+          />
         </div>
       </div>
     </li>

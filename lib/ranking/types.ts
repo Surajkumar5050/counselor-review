@@ -26,7 +26,7 @@ export type KeyDate = {
 export type Reason = {
   rule: 1 | 2 | 3 | 4 | 5 | 6; // Which ranking rule matched. 1 goes first.
   text: string; // Plain words for the counselor, like "Essay 12 days late".
-  stillOpen?: string; // The same for a student who was reviewed anyway. Only for urgent reasons, rule 1.
+  fixedWhen?: string; // What ends it, like "Burrell secondary is fixed". Only for urgent reasons, rule 1.
   timeWords: string | null; // The part of the text that changes each day, like "12 days late".
   nextAction: string;
   button: string | null; // The button for that action. Null when there is nothing to do.

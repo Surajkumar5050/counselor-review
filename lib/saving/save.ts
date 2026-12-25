@@ -3,7 +3,7 @@ import type { Change, Prisma } from "../../generated/prisma/client";
 import { easternDay } from "../dates";
 import { db } from "../db";
 import { theirRecords } from "../getStudents";
-import { reasonsToSave, reviewStudent, stillUrgent } from "../review/buildReview";
+import { reasonsToSave, reviewStudent, urgentUntil } from "../review/buildReview";
 import { changeInWords, lowerFirst } from "./changeInWords";
 import type { FormInput } from "./checkForm";
 import { planEdit, type Edit, type RecordType } from "./planEdit";
@@ -40,8 +40,8 @@ export function saveReview(studentId: number) {
     const set = { lastReviewedAt: new Date(), reasonsAtReview: reasonsToSave(student, today) };
     const edit: Edit = { recordType: "students", recordId: studentId, set };
     const change = await saveWithHistory(tx, { studentId, action: "mark reviewed" }, edit);
-    const problem = stillUrgent(student, today);
-    const message = `${name} marked reviewed.${problem ? ` ${problem}.` : ""}`;
+    const until = urgentUntil(student, today);
+    const message = `${name} marked reviewed.${until ? ` Stays in Urgent until ${until}.` : ""}`;
     return { ok: true, message, changeId: change.id };
   });
 }

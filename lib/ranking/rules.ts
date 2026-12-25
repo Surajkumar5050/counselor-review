@@ -16,7 +16,7 @@ export function deadlineReasons(student: StudentToRank, today: Date): Reason[] {
       return {
         rule: 1,
         text: isMissed ? `${title} ${timeWords}` : `${title} due ${timeWords}`,
-        stillOpen: isMissed ? `${title} is still missed` : `${title} is still due ${timeWords}`,
+        fixedWhen: isMissed ? `${title} is fixed` : `${title} is submitted`,
         timeWords,
         nextAction: isMissed
           ? "Check if it was sent, then mark it submitted"
@@ -34,7 +34,7 @@ export function urgentPrepReasons(student: StudentToRank, today: Date): Reason[]
     .filter(({ daysLeft }) => daysLeft <= limits.urgentPrepDays)
     .map(({ title, daysLeft }) => ({
       ...prepReason(1, title, daysLeft),
-      stillOpen: `${title} still has no prep session`,
+      fixedWhen: `${title} has a prep session`,
     }));
 }
 

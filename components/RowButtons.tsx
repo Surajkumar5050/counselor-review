@@ -1,5 +1,6 @@
 // The buttons on each student's row and on their own page.
 import type { FormToOpen } from "@/lib/saving/forms";
+import { ReviewedCircle } from "./ReviewedCircle";
 import { FormButton } from "./saving/FormButton";
 import { RowSaveButton } from "./saving/RowSaveButton";
 import type { RowSize } from "./StudentRow";
@@ -22,15 +23,41 @@ export function ActionButton({ form, studentId, studentName, size }: ActionProps
   return <FormButton form={form} studentId={studentId} studentName={studentName} className={className} />;
 }
 
-export function MarkReviewedButton({ studentId, studentName, size }: Props) {
+// Or a quiet "Reviewed" with a small undo, for a student who stays here because something is still urgent.
+type ReviewedProps = Props & { isUrgent: boolean; isReviewed: boolean };
+
+export function MarkReviewedButton({ studentId, studentName, size, isUrgent, isReviewed }: ReviewedProps) {
+  if (isReviewed) return <ReviewedLabel studentId={studentId} studentName={studentName} />;
+
   return (
     <RowSaveButton
       does="mark reviewed"
       studentId={studentId}
+      rowStays={isUrgent}
       aria-label={`Mark reviewed: ${studentName}`}
       className={`bg-soft hover:bg-highlight px-2 min-[360px]:px-3.5 text-[15px] font-medium text-quiet group-has-[a:focus]:bg-white group-data-new:bg-white ${shape} ${heights[size]}`}
     >
       Mark reviewed
     </RowSaveButton>
+  );
+}
+
+function ReviewedLabel({ studentId, studentName }: { studentId: number; studentName: string }) {
+  return (
+    <div className="flex h-[46px] items-center text-[15px] text-quiet">
+      <span className="flex items-center gap-1.5 lg:gap-1">
+        <ReviewedCircle isFilled isSmall />
+        Reviewed
+      </span>
+      <RowSaveButton
+        does="undo review"
+        studentId={studentId}
+        rowStays
+        aria-label={`Undo reviewed for ${studentName}`}
+        className="h-full rounded-full px-2.5 font-semibold text-accent hover:bg-soft lg:-mr-1.5 lg:px-1.5"
+      >
+        Undo
+      </RowSaveButton>
+    </div>
   );
 }
