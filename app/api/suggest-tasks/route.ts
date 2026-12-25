@@ -10,11 +10,10 @@ import { failed, suggestTasks, type SuggestResult } from "@/lib/suggestions/sugg
 
 export async function POST(request: Request) {
   const asked = await request.json().catch(() => null);
-  const address = request.headers.get("x-real-ip") ?? "unknown"; // Vercel sets this one itself.
-  return Response.json(await suggest(asked?.studentId, asked?.line, address));
+  return Response.json(await suggest(asked?.studentId, asked?.line, request.headers));
 }
 
-async function suggest(studentId: unknown, line: unknown, address: string): Promise<SuggestResult> {
+async function suggest(studentId: unknown, line: unknown, headers: Headers): Promise<SuggestResult> {
   try {
     const id = checkId(studentId);
     const student = id && (await getStudent(id));
@@ -29,7 +28,7 @@ async function suggest(studentId: unknown, line: unknown, address: string): Prom
       {
         findAnswer,
         keepAnswer,
-        takeTurn: () => takeTurn(address, today),
+        takeTurn: () => takeTurn(headers, today),
         askAi: apiKey ? (question) => askClaude(question, apiKey) : null,
       },
     );
