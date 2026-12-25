@@ -200,7 +200,11 @@ export const waitingOnInterviews: DemoStudent[] = [
     values: "Listening, fairness",
     helpWanted: "Should I be worried I have no interviews yet?",
     tasks: [task("Update letter with AmeriCorps work", 6)],
-    sessions: [held(-14, "0 invites, anxious. some schools go into march. update letter = good use of nerves")],
+    sessions: [
+      // Never marked as held or missed, so it can be done from her page.
+      booked(-1, 15, "go over update letter"),
+      held(-14, "0 invites, anxious. some schools go into march. update letter = good use of nerves"),
+    ],
     contacts: [email(-3, "sent her the update letter example")],
   },
   {
