@@ -16,8 +16,6 @@ export type FormToOpen =
   | { name: "Add MCAT score" }
   | { name: "Fix status"; status: string | null; graduationDate: Date | null };
 
-export type FormName = FormToOpen["name"];
-
 // The form for the button on a reason. Null when there is no form for it.
 export function formForReason(reason: Reason, student: StudentToRank, today: Date): FormToOpen | null {
   switch (reason.button) {

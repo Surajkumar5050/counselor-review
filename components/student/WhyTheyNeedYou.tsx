@@ -27,15 +27,7 @@ export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
         {review.isReviewed && <p>Reviewed this week</p>}
       </div>
       <div className="flex gap-2 min-[360px]:gap-2.5">
-        {review.reason.button && (
-          <ActionButton
-            label={review.reason.button}
-            form={review.form}
-            studentId={review.id}
-            studentName={review.name}
-            size={size}
-          />
-        )}
+        <ActionButton form={review.form} studentId={review.id} studentName={review.name} size={size} />
         {!review.isReviewed && <MarkReviewedButton studentId={review.id} studentName={review.name} size={size} />}
       </div>
     </section>

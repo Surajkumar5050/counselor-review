@@ -10,26 +10,16 @@ const shape = "h-[46px] rounded-full whitespace-nowrap";
 const heights = { large: "", medium: "lg:h-10", small: "lg:h-9 lg:text-[15px]" };
 
 // What to do next, like "Book session". Solid for urgent students, outlined for the rest.
-// Switched off when there is no form for it yet.
-type ActionProps = Props & { label: string | null; form: FormToOpen | null };
+type ActionProps = Props & { form: FormToOpen | null };
 
-export function ActionButton({ label, form, studentId, studentName, size }: ActionProps) {
+export function ActionButton({ form, studentId, studentName, size }: ActionProps) {
+  if (!form) return null; // Nothing to do, or no form for it yet: a missing degree or application cycle.
+
   const color =
     size === "large" ? "border-accent bg-accent text-white lg:text-[17px]" : "border-outline bg-white text-accent";
-  const className = `flex-1 border-[1.5px] px-1.5 text-base font-semibold disabled:cursor-not-allowed lg:w-[166px] lg:flex-none ${shape} ${heights[size]} ${color}`;
+  const className = `flex-1 border-[1.5px] px-1.5 text-base font-semibold lg:w-[166px] lg:flex-none ${shape} ${heights[size]} ${color}`;
 
-  if (form) return <FormButton form={form} studentId={studentId} studentName={studentName} className={className} />;
-  return (
-    <button
-      type="button"
-      disabled
-      aria-label={`${label} for ${studentName}`}
-      title="Not ready yet"
-      className={className}
-    >
-      {label}
-    </button>
-  );
+  return <FormButton form={form} studentId={studentId} studentName={studentName} className={className} />;
 }
 
 export function MarkReviewedButton({ studentId, studentName, size }: Props) {

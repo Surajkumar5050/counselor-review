@@ -27,8 +27,6 @@ export type ReviewRow = {
   next: string | null; // What's coming up, like "session tomorrow".
 };
 
-export type Review = ReturnType<typeof buildReview>;
-
 export function buildReview(students: StudentToReview[], today: Date) {
   const rows = rankStudents(students, today).map((ranked) => toRow(ranked, today));
   const waiting = rows.filter((row) => !row.isReviewed);
