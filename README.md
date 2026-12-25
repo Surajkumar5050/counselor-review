@@ -1,6 +1,6 @@
 # Counselor review
 
-A weekly review tool for medical school admissions counselors. It will show
+A weekly review tool for medical school admissions counselors. It shows
 which students need attention first, why, and what to do next.
 
 All student records are fictional.
@@ -29,7 +29,7 @@ always fall in those months.
 ## Check it
 
 ```bash
-npm test          # ranking rules
+npm test          # ranking rules and page sections
 npm run ranking   # print the ranked list from the database
 npm run lint
 npm run build
@@ -52,12 +52,18 @@ The first rule that matches sets a student's position. The rest show as extra
 reasons. Ties go to the earliest date, then the longest without contact, then
 name. The day limits are all in `lib/ranking/limits.ts`.
 
+## The review page
+
+`app/page.tsx` shows the page. `lib/review` loads the students, ranks them and
+sorts them into sections, and `components` draws each part. The buttons are
+visible but switched off until their steps in the plan below.
+
 ## Build plan
 
 - [x] 1. Bare app, live on Vercel
 - [x] 2. Tables and 36 fictional students
 - [x] 3. Ranking rules with tests
-- [ ] 4. Weekly review list, after a design sketch
+- [x] 4. Weekly review list, after a design sketch
 - [ ] 5. Student page
 - [ ] 6. Log contact and Reviewed, with history
 - [ ] 7. Undo
