@@ -47,7 +47,7 @@ export function dateLines(student: StudentDetails, today: Date, mainForm: FormTo
     const when = daysLeft < 0 ? `missed by ${countDays(-daysLeft)}` : whenIs(daysLeft);
     const line = makeLine(`date-${id}`, title, date, when, daysLeft <= veryCloseDays);
     const form = type === "deadline" && !isInMainForm(id) ? updateDeadline(keyDate) : undefined;
-    return { day: date, startsAt: date, line: { ...line, form } };
+    return { day: date, startsAt: date, line: { ...line, form, isFixedDate: true } };
   });
   const sessions = student.sessions
     .filter((session) => isUpcomingSession(session, today))

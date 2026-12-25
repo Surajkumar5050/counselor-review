@@ -22,7 +22,7 @@ export function DayEvents({ day }: { day: StripDay }) {
       <ul className="flex gap-2 lg:block lg:space-y-1">
         {(isOpen ? day.events : first).map((event) => (
           <li key={`${event.studentId} ${event.what}`}>
-            <JumpLink studentId={event.studentId} name={event.name} what={event.what} />
+            <JumpLink event={event} />
           </li>
         ))}
       </ul>

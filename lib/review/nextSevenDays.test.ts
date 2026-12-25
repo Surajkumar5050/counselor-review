@@ -21,14 +21,14 @@ const what = (events: { what: string }[]) => events.map((event) => event.what);
 
 test("4 things in a day all show", () => {
   const { first, rest } = splitBusyDay(saturday([deadline("Burrell secondary", 2)], [9, 11, 13]).events);
-  expect(what(first)).toEqual(["Burrell secondary", "Session, 9 am", "Session, 11 am", "Session, 1 pm"]);
+  expect(what(first)).toEqual(["Burrell secondary due", "9 am session", "11 am session", "1 pm session"]);
   expect(rest).toEqual([]);
 });
 
 test("5 things in a day show 3, and 2 more behind the button", () => {
   const { first, rest } = splitBusyDay(saturday([interview("OHSU interview", 2)], [15, 9, 13, 11]).events);
-  expect(what(first)).toEqual(["OHSU interview", "Session, 9 am", "Session, 11 am"]);
-  expect(what(rest)).toEqual(["Session, 1 pm", "Session, 3 pm"]);
+  expect(what(first)).toEqual(["OHSU interview", "9 am session", "11 am session"]);
+  expect(what(rest)).toEqual(["1 pm session", "3 pm session"]);
 });
 
 test("8 things in a day show 3, and 5 more behind the button", () => {
@@ -50,6 +50,16 @@ test("a deadline, MCAT or interview is never hidden while a session is showing",
     const isDateHidden = rest.some((event) => event.name === "Date");
     expect(isSessionShowing && isDateHidden).toBe(false);
   }
+});
+
+test("a deadline says due, a session starts with its time, and only fixed dates are marked", () => {
+  const { events } = saturday([deadline("Mercer secondary", 2), mcat(2), interview("OHSU interview", 2)], [11]);
+  expect(events.map((event) => [event.what, event.isFixedDate])).toEqual([
+    ["Mercer secondary due", true],
+    ["MCAT", true],
+    ["OHSU interview", true],
+    ["11 am session", false],
+  ]);
 });
 
 test("each day has words for screen readers", () => {

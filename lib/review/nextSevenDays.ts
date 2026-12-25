@@ -9,7 +9,12 @@ export type StripDay = {
   events: StripEvent[]; // Deadlines, MCATs and interviews first, then sessions by time.
 };
 
-export type StripEvent = { studentId: number; name: string; what: string };
+export type StripEvent = {
+  studentId: number;
+  name: string;
+  what: string; // "Mercer secondary due" or "11 am session".
+  isFixedDate: boolean; // A deadline, MCAT or interview. A session can be moved.
+};
 
 // A busy day shows this many at first.
 const shownOnBusyDay = 3;
@@ -39,7 +44,12 @@ function datesOn(day: Date, students: Student[]) {
   return students.flatMap((student) =>
     student.keyDates
       .filter((keyDate) => !keyDate.completedAt && daysUntil(keyDate.date, day) === 0)
-      .map((keyDate) => ({ studentId: student.id, name: student.name, what: keyDate.title })),
+      .map(({ type, title }) => ({
+        studentId: student.id,
+        name: student.name,
+        what: type === "deadline" ? `${title} due` : title,
+        isFixedDate: true,
+      })),
   );
 }
 
@@ -52,6 +62,7 @@ function sessionsOn(day: Date, students: Student[]) {
     .map(({ student, startsAt }) => ({
       studentId: student.id,
       name: student.name,
-      what: `Session, ${easternTime(startsAt)}`,
+      what: `${easternTime(startsAt)} session`,
+      isFixedDate: false,
     }));
 }

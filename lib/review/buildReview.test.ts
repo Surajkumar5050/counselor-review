@@ -189,7 +189,7 @@ test("the next 7 days show open dates and booked sessions, today to day 6", () =
   expect(days.map((d) => `${d.label} ${d.date}`)).toEqual(["Today 24", "Fri 25", "Sat 26", "Sun 27", "Mon 28", "Tue 29", "Wed 30"]);
   expect(days.map((d) => d.events.map((event) => `${event.name}: ${event.what}`))).toEqual([
     [],
-    ["Ana: OHSU interview", "Sam: Session, 12 pm"],
+    ["Ana: OHSU interview", "Sam: 12 pm session"],
     [],
     [],
     [],

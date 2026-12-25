@@ -109,6 +109,8 @@ test("dates and booked sessions share one list in date order", () => {
     "MCAT: Feb 7, in 45 days",
   ]);
   expect(dates.comingUp[2].note).toBe("after class");
+  expect(dates.comingUp.map((line) => [line.what, line.isFixedDate ?? false])).toContainEqual(["OHSU interview", true]);
+  expect(dates.comingUp.find((line) => line.what.startsWith("Session"))?.isFixedDate).toBeFalsy();
   expect(words(dates.past)).toEqual(["Sent early: Dec 22, submitted", "Temple interview: Dec 11, 13 days ago"]);
 });
 

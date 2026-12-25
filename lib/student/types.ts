@@ -31,6 +31,7 @@ export type Line = {
   day: string; // "Dec 26"
   when: string; // "tomorrow"
   isRed: boolean; // Late, missed or very close.
+  isFixedDate?: boolean; // A deadline, MCAT or interview that is still coming.
   note: string | null;
   form?: FormToOpen; // Set when this line can be changed.
   answer?: { key: string; isSaved: boolean }; // For a line with a note: where the AI's answer is kept, and if it's there.
