@@ -9,7 +9,7 @@ export type FormToOpen =
   | { name: "Update deadline"; id: number; title: string; date: Date }
   | { name: "Book session"; needPrep: Event[] }
   | { name: "Update session"; id: number; startsAt: Date; notes: string | null; needPrep: Event[] }
-  | { name: "Add task" }
+  | { name: "Add task"; title?: string; date?: Date } // Filled in already for a suggested task.
   | { name: "Change date"; id: number; title: string; date: Date }
   | { name: "Fix MCAT date"; dates: { id: number; date: Date }[] }
   | { name: "Add MCAT date" }

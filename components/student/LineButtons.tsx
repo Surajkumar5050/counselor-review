@@ -1,27 +1,34 @@
-// The small buttons under a task, a deadline or a session on the student page.
+// The small buttons under a task, a deadline, a session or a contact on the student page.
 import type { Line } from "@/lib/student/types";
 import { FinishTaskButton } from "../saving/FinishTaskButton";
 import { FormButton } from "../saving/FormButton";
+import { SuggestTasks } from "./SuggestTasks";
 
 export const smallButton = "h-11 shrink-0 rounded-full px-3 font-semibold text-accent hover:bg-soft";
 
 type Props = { line: Line; studentId: number; studentName: string };
 
-export function LineButtons({ line: { form, what, day }, studentId, studentName }: Props) {
-  if (!form) return null;
-  const isTask = form.name === "Change date";
+export function LineButtons({ line: { key, form, what, day, note }, studentId, studentName }: Props) {
+  if (!form && !note) return null;
+
+  const about = `${what}, ${day}`;
 
   return (
-    <div className="-mb-1.5 -ml-3 flex text-[15px]">
-      {isTask && <FinishTaskButton studentId={studentId} taskId={form.id} title={what} className={smallButton} />}
-      <FormButton
-        form={form}
-        studentId={studentId}
-        studentName={studentName}
-        label={isTask ? "Change date" : "Update"}
-        about={`${what}, ${day}`}
-        className={smallButton}
-      />
+    <div className="-mb-1.5 -ml-3 flex flex-wrap text-[15px]">
+      {form?.name === "Change date" && (
+        <FinishTaskButton studentId={studentId} taskId={form.id} title={what} className={smallButton} />
+      )}
+      {form && (
+        <FormButton
+          form={form}
+          studentId={studentId}
+          studentName={studentName}
+          label={form.name === "Change date" ? "Change date" : "Update"}
+          about={about}
+          className={smallButton}
+        />
+      )}
+      {note && <SuggestTasks studentId={studentId} line={key} about={about} />}
     </div>
   );
 }

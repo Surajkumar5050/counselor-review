@@ -27,8 +27,14 @@ export function FormFields({ form }: { form: FormToOpen }) {
       return (
         <>
           <Action does="add task" />
-          <Field label="Task" name="title" maxLength={rules.longestTitle} autoComplete="off" />
-          <ComingDateField label="Due date" />
+          <Field
+            label="Task"
+            name="title"
+            maxLength={rules.longestTitle}
+            autoComplete="off"
+            defaultValue={form.title}
+          />
+          <ComingDateField label="Due date" start={form.date} />
         </>
       );
     case "Change date":
