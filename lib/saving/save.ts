@@ -101,7 +101,8 @@ function changeStudent(
 ): Promise<SaveResult> {
   return db.$transaction(
     async (tx) => {
-      // "FOR UPDATE" makes a second save for the same student wait until this one is done.
+      // "FOR UPDATE" makes a second save for the same student wait until this one is done, but never more than 5 seconds.
+      await tx.$executeRaw`SET LOCAL lock_timeout = '5s'`;
       const [student] = await tx.$queryRaw<{ name: string }[]>`
         SELECT "name" FROM "students" WHERE "id" = ${studentId} FOR UPDATE`;
       if (!student) return { ok: false, message: "That student isn't there any more. Reload the page." };
