@@ -5,7 +5,7 @@ export function StudentLink({ id, name }: { id: number; name: string }) {
   return (
     <Link
       href={`/students/${id}`}
-      className="rounded-sm py-2.5 underline-offset-3 hover:text-accent hover:underline lg:py-0"
+      className="rounded-sm py-3 underline-offset-3 hover:text-accent hover:underline lg:py-0"
     >
       {name}
     </Link>
