@@ -8,9 +8,9 @@ import type { KeyDate, Reason, StudentToRank } from "./types";
 export function deadlineReasons(student: StudentToRank, today: Date): Reason[] {
   return student.keyDates
     .filter((keyDate) => keyDate.type === "deadline" && !keyDate.completedAt)
-    .map((deadline) => ({ title: deadline.title, daysLeft: daysUntil(deadline.date, today) }))
+    .map(({ id, title, date }) => ({ id, title, daysLeft: daysUntil(date, today) }))
     .filter(({ daysLeft }) => daysLeft <= limits.deadlineSoonDays)
-    .map(({ title, daysLeft }) => {
+    .map(({ id, title, daysLeft }) => {
       const isMissed = daysLeft < 0;
       const timeWords = isMissed ? `missed by ${countDays(-daysLeft)}` : whenIs(daysLeft);
       return {
@@ -20,6 +20,7 @@ export function deadlineReasons(student: StudentToRank, today: Date): Reason[] {
         nextAction: isMissed ? "Check if it was sent, then mark it submitted" : "Check it's ready, then mark it submitted",
         button: "Update deadline",
         daysLeft,
+        keyDateId: id,
       };
     });
 }
@@ -164,7 +165,7 @@ export function countDays(days: number) {
 
 // Upcoming interviews, plus the next MCAT, with no prep.
 // Prep is a session held in the last few days, or one booked on an earlier day than the event.
-function eventsWithoutPrep(student: StudentToRank, today: Date) {
+export function eventsWithoutPrep(student: StudentToRank, today: Date) {
   const hadPrepRecently = heldSessionDays(student, today).some((daysAgo) => daysAgo <= limits.recentPrepDays);
   if (hadPrepRecently) return [];
 
@@ -173,7 +174,7 @@ function eventsWithoutPrep(student: StudentToRank, today: Date) {
   const sessionDays = bookedSessionDays(student, today);
 
   return [...interviews, ...nextMcat]
-    .map((event) => ({ title: event.title, daysLeft: daysUntil(event.date, today) }))
+    .map(({ title, date }) => ({ title, date, daysLeft: daysUntil(date, today) }))
     .filter((event) => !sessionDays.some((sessionDay) => sessionDay < event.daysLeft));
 }
 

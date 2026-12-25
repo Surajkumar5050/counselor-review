@@ -3,6 +3,7 @@ import { dayName, easternDay, longDate, mondayOf } from "../dates";
 import { nextUp, rankStudents } from "../ranking/rankStudents";
 import { whenIs } from "../ranking/rules";
 import type { RankedStudent, Reason, StudentToRank } from "../ranking/types";
+import { formForReason, type FormToOpen } from "../saving/forms";
 import { nextSevenDays } from "./nextSevenDays";
 import { stageOf } from "./stage";
 
@@ -18,6 +19,7 @@ export type ReviewRow = {
   stage: string;
   rule: Reason["rule"]; // Decides the section.
   reason: Reason; // The one shown in bold.
+  form: FormToOpen | null; // What the main button opens.
   also: string[];
   newSince: string | null; // "Monday" if something new came up after Monday's review.
   seenBefore: string[]; // Only filled when newSince is.
@@ -71,6 +73,7 @@ function toRow({ student, mainReason, otherReasons }: RankedStudent<StudentToRev
     stage: stageOf(student, today),
     rule: mainReason.rule,
     reason,
+    form: formForReason(reason, student, today),
     also: also.map((other) => other.text),
     newSince: reviewedOn && cameBack ? dayName(reviewedOn, "long") : null,
     seenBefore: seenBefore.map((other) => other.text),

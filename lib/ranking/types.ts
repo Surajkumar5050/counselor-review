@@ -30,6 +30,7 @@ export type Reason = {
   nextAction: string;
   button: string | null; // The button for that action. Null when there is nothing to do.
   daysLeft: number | null; // Settles ties. Negative means late, null means no date is involved.
+  keyDateId?: number; // Which deadline it's about, so its button opens the right one.
 };
 
 export type RankedStudent<Student extends StudentToRank> = {
