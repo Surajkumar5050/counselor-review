@@ -35,6 +35,7 @@ export function buildReview(students: StudentToReview[], today: Date) {
     weekOf: longDate(mondayOf(today)),
     total: rows.length,
     days: nextSevenDays(students, today),
+    toFind: rows.map(({ id, name, reason }) => ({ id, name, reason: reason.text })), // Everyone, for the find box.
     urgent: waiting.filter((row) => row.rule === 1),
     thisWeek: waiting.filter((row) => row.rule >= 2 && row.rule <= 4),
     checkInfo: waiting.filter((row) => row.rule === 5),

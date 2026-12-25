@@ -36,6 +36,22 @@ test("each rule lands in its section", () => {
   expect(review).toMatchObject({ weekOf: "December 21", total: 6, reviewed: [] });
 });
 
+test("the find box gets everyone with their main reason, also on track and reviewed", () => {
+  const { toFind } = buildReview(
+    [
+      student("On track"),
+      student("Reviewed", { tasks: [task("Essay", -5)], lastReviewedAt: thisMonday, reasonsAtReview: ["Essay"] }),
+      student("Deadline", { keyDates: [deadline("Mercer secondary", 7)] }),
+    ],
+    today,
+  );
+  expect(toFind.map(({ name, reason }) => `${name}: ${reason}`)).toEqual([
+    "Deadline: Mercer secondary due in 7 days",
+    "Reviewed: Essay 5 days late",
+    "On track: On track",
+  ]);
+});
+
 test("a reviewed student waits in Reviewed until Monday", () => {
   const essay = { tasks: [task("Essay", -5)], reasonsAtReview: ["Essay"] };
   const review = buildReview(
