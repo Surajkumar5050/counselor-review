@@ -1,0 +1,43 @@
+// The strip at the top of the page: open dates and booked sessions, from today to six days ahead.
+import { addDays, dayName, daysUntil, easternDay, easternTime } from "../dates";
+import type { StudentToRank } from "../ranking/types";
+
+export type StripDay = {
+  label: string; // "Today", then "Fri", "Sat" and so on.
+  date: number;
+  events: { studentId: number; name: string; what: string }[];
+};
+
+type Student = StudentToRank & { id: number };
+
+export function nextSevenDays(students: Student[], today: Date): StripDay[] {
+  return [0, 1, 2, 3, 4, 5, 6].map((daysLeft) => {
+    const day = addDays(today, daysLeft);
+    return {
+      label: daysLeft === 0 ? "Today" : dayName(day, "short"),
+      date: day.getUTCDate(),
+      events: [...datesOn(day, students), ...sessionsOn(day, students)],
+    };
+  });
+}
+
+function datesOn(day: Date, students: Student[]) {
+  return students.flatMap((student) =>
+    student.keyDates
+      .filter((keyDate) => !keyDate.completedAt && daysUntil(keyDate.date, day) === 0)
+      .map((keyDate) => ({ studentId: student.id, name: student.name, what: keyDate.title })),
+  );
+}
+
+// Earliest first.
+function sessionsOn(day: Date, students: Student[]) {
+  return students
+    .flatMap((student) => student.sessions.map((session) => ({ student, ...session })))
+    .filter((session) => session.status === "booked" && daysUntil(easternDay(session.startsAt), day) === 0)
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+    .map(({ student, startsAt }) => ({
+      studentId: student.id,
+      name: student.name,
+      what: `Session, ${easternTime(startsAt)}`,
+    }));
+}

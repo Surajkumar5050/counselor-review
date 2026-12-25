@@ -1,0 +1,86 @@
+// Turns students into what the weekly review page shows. The order comes from the ranking.
+import { dayName, easternDay, longDate, mondayOf } from "../dates";
+import { nextUp, rankStudents } from "../ranking/rankStudents";
+import { whenIs } from "../ranking/rules";
+import type { RankedStudent, Reason, StudentToRank } from "../ranking/types";
+import { nextSevenDays } from "./nextSevenDays";
+import { stageOf } from "./stage";
+
+export type StudentToReview = StudentToRank & {
+  id: number;
+  lastReviewedAt: Date | null;
+  reasonsAtReview: string[];
+};
+
+export type ReviewRow = {
+  id: number;
+  name: string;
+  stage: string;
+  rule: Reason["rule"]; // Decides the section.
+  reason: Reason; // The one shown in bold.
+  also: string[];
+  newSince: string | null; // "Monday" if something new came up after Monday's review.
+  seenBefore: string[]; // Only filled when newSince is.
+  isReviewed: boolean;
+  next: string | null; // What's coming up, like "session tomorrow".
+};
+
+export type Review = ReturnType<typeof buildReview>;
+
+export function buildReview(students: StudentToReview[], today: Date) {
+  const rows = rankStudents(students, today).map((ranked) => toRow(ranked, today));
+  const waiting = rows.filter((row) => !row.isReviewed);
+
+  return {
+    weekOf: longDate(mondayOf(today)),
+    total: rows.length,
+    days: nextSevenDays(students, today),
+    urgent: waiting.filter((row) => row.rule === 1),
+    thisWeek: waiting.filter((row) => row.rule >= 2 && row.rule <= 4),
+    checkInfo: waiting.filter((row) => row.rule === 5),
+    onTrack: waiting.filter((row) => row.rule === 6),
+    reviewed: rows.filter((row) => row.isReviewed),
+  };
+}
+
+function toRow({ student, mainReason, otherReasons }: RankedStudent<StudentToReview>, today: Date): ReviewRow {
+  const reasons = [mainReason, ...otherReasons];
+  const reviewedOn = reviewDayThisWeek(student, today);
+  const newReasons = reviewedOn ? reasons.filter((reason) => isNew(reason, student)) : [];
+  const cameBack = newReasons.length > 0;
+
+  const [reason, ...also] = cameBack ? newReasons : reasons;
+  const seenBefore = cameBack ? reasons.filter((other) => !newReasons.includes(other)) : [];
+  const next = nextUp(student, today);
+
+  return {
+    id: student.id,
+    name: student.name,
+    stage: stageOf(student, today),
+    rule: mainReason.rule,
+    reason,
+    also: also.map((other) => other.text),
+    newSince: reviewedOn && cameBack ? dayName(reviewedOn, "long") : null,
+    seenBefore: seenBefore.map((other) => other.text),
+    isReviewed: reviewedOn !== null && !cameBack,
+    next: next ? `${next.title} ${whenIs(next.daysLeft)}` : null,
+  };
+}
+
+// A review only counts until the next Monday.
+function reviewDayThisWeek(student: StudentToReview, today: Date) {
+  if (!student.lastReviewedAt) return null;
+  const day = easternDay(student.lastReviewedAt);
+  return day >= mondayOf(today) ? day : null;
+}
+
+function isNew(reason: Reason, student: StudentToReview) {
+  const isOnTrack = reason.rule === 6;
+  return !isOnTrack && !student.reasonsAtReview.includes(reasonName(reason));
+}
+
+// The reason without its time words, so "Essay 5 days late" and "Essay 6 days late" are the same reason.
+// This is what gets saved in reasonsAtReview.
+export function reasonName(reason: Reason) {
+  return reason.text.replace(reason.timeWords ?? "", "").trim();
+}
