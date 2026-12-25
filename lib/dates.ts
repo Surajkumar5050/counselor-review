@@ -1,7 +1,8 @@
 // Calendar day helpers. A "day" is a Date at midnight UTC, which is how
 // date columns arrive from the database. "Today" always means US Eastern.
 const timeZone = "America/New_York";
-const oneDay = 24 * 60 * 60 * 1000;
+const oneHour = 60 * 60 * 1000;
+const oneDay = 24 * oneHour;
 
 // The Eastern calendar day a moment falls on. Use easternDay(new Date()) for today.
 export function easternDay(moment: Date) {
@@ -15,6 +16,17 @@ export function daysUntil(day: Date, today: Date) {
 
 export function addDays(day: Date, days: number) {
   return new Date(day.getTime() + days * oneDay);
+}
+
+export function addYears(day: Date, years: number) {
+  const date = new Date(day);
+  date.setUTCFullYear(date.getUTCFullYear() + years);
+  return date;
+}
+
+// For example "2026-12-25", the way date inputs want it.
+export function isoDay(day: Date) {
+  return day.toISOString().slice(0, 10);
 }
 
 // The Monday that starts this day's week.
@@ -51,6 +63,22 @@ function formatDay(day: Date, format: Intl.DateTimeFormatOptions) {
 export function easternTime(moment: Date) {
   const time = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(moment);
   return time.replace(":00", "").replace(/\s/, " ").toLowerCase();
+}
+
+// For example "15:30", the way time inputs want it.
+export function easternClock(moment: Date) {
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" }).format(moment);
+}
+
+// The moment it is this day and time in US Eastern. Null for a time the clocks skip in March.
+export function easternMoment(day: string, time: string) {
+  const inUtc = new Date(`${day}T${time}Z`).getTime();
+  const hoursBehind = [4, 5]; // Summer and winter.
+  return (
+    hoursBehind
+      .map((hours) => new Date(inUtc + hours * oneHour))
+      .find((moment) => isoDay(easternDay(moment)) === day && easternClock(moment) === time) ?? null
+  );
 }
 
 // Students interviewing now start med school in this year. From July on, that means next year.
