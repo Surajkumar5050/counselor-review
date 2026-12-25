@@ -1,10 +1,10 @@
 // Students with missing, old or conflicting info.
 // The MESSY comment says what is wrong and what the ranking should do about it.
-import {
-  applyingNext, booked, graduatesIn, held, mcat, onDay, pastMcat, task, type DemoStudent,
-} from "./helpers";
+import type { DemoDays, DemoStudent } from "./helpers";
 
-export const messy: DemoStudent[] = [
+export const messy = ({
+  applyingNext, booked, graduatesIn, held, mcat, onDay, pastMcat, task,
+}: DemoDays): DemoStudent[] => [
   // MESSY (missing): no MCAT score and no MCAT date, but he applies in the next cycle.
   // Rule 5: "MCAT date missing, can't check prep".
   {

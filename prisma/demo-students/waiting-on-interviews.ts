@@ -1,9 +1,9 @@
 // Already applied this cycle. Interviewing, waiting to hear back, or accepted. All on track.
-import {
-  booked, call, email, graduatesIn, held, interview, interviewingNow, onDay, task, type DemoStudent,
-} from "./helpers";
+import type { DemoDays, DemoStudent } from "./helpers";
 
-export const waitingOnInterviews: DemoStudent[] = [
+export const waitingOnInterviews = ({
+  booked, call, email, graduatesIn, held, interview, interviewingNow, onDay, task,
+}: DemoDays): DemoStudent[] => [
   // Interview in 9 days, but a mock is booked before it, so rule 3 stays quiet.
   {
     name: "Hannah Okafor",

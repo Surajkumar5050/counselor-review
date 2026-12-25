@@ -1,10 +1,9 @@
 // MCAT done and working on essays, letters and school lists, or still early. All on track.
-import {
-  applyingLater, applyingNext, booked, graduatesIn, held, missed, onDay, task, text,
-  type DemoStudent,
-} from "./helpers";
+import type { DemoDays, DemoStudent } from "./helpers";
 
-export const preparingToApply: DemoStudent[] = [
+export const preparingToApply = ({
+  applyingLater, applyingNext, booked, graduatesIn, held, missed, onDay, task, text,
+}: DemoDays): DemoStudent[] => [
   // Activities list is due in 5 days. That's a task, not a school deadline, so rule 1 stays quiet.
   {
     name: "Leo Park",

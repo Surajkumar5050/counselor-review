@@ -1,11 +1,11 @@
 // Students the weekly review should put near the top.
 // The comment above each one says which ranking rule should catch them.
-import {
-  applyingNext, booked, call, deadline, email, graduatesIn, held, interview, interviewingNow, mcat,
-  onDay, task, text, type DemoStudent,
-} from "./helpers";
+import type { DemoDays, DemoStudent } from "./helpers";
 
-export const needsAttention: DemoStudent[] = [
+export const needsAttention = ({
+  applyingNext, booked, call, deadline, email, graduatesIn, held, interview, interviewingNow, mcat,
+  onDay, task, text,
+}: DemoDays): DemoStudent[] => [
   // Rule 1: deadline was yesterday and isn't submitted. Also no contact for 24 days.
   {
     name: "Maya Reyes",

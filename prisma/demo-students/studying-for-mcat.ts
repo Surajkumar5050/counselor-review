@@ -1,9 +1,9 @@
 // Applying next cycle and still studying for the MCAT. All on track.
-import {
-  applyingNext, booked, graduatesIn, held, mcat, onDay, pastMcat, task, type DemoStudent,
-} from "./helpers";
+import type { DemoDays, DemoStudent } from "./helpers";
 
-export const studyingForMcat: DemoStudent[] = [
+export const studyingForMcat = ({
+  applyingNext, booked, graduatesIn, held, mcat, onDay, pastMcat, task,
+}: DemoDays): DemoStudent[] => [
   // MCAT in 11 days, with a session booked before it, so rule 3 stays quiet.
   {
     name: "Diego Santos",
