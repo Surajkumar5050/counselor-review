@@ -1,5 +1,6 @@
 // A white box that is closed at first. Clicking its top line opens the list inside.
 import type { ReactNode } from "react";
+import { Arrow } from "./Arrow";
 
 type Props = { title: string; note?: string; children: ReactNode };
 
@@ -23,21 +24,9 @@ export function ListRow({ studentId, children }: { studentId: number; children: 
   return (
     <li
       id={`student-${studentId}`}
-      className="flex min-h-14 scroll-mt-4 break-inside-avoid items-center justify-between gap-3 border-t border-line px-2.5 py-1 target:bg-highlight lg:min-h-[52px]"
+      className="flex min-h-14 break-inside-avoid items-center justify-between gap-3 border-t border-line px-2.5 py-1 has-[a:focus]:bg-highlight lg:min-h-[52px]"
     >
       {children}
     </li>
-  );
-}
-
-function Arrow() {
-  return (
-    <svg
-      viewBox="0 0 12 12"
-      aria-hidden="true"
-      className="size-3 shrink-0 fill-none stroke-quiet stroke-2 transition-transform group-open:rotate-90 motion-reduce:transition-none"
-    >
-      <path d="M4 2l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

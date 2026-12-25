@@ -1,7 +1,8 @@
 // One student who needs attention: who they are, why, and the two buttons.
-import type { Reason } from "@/lib/ranking/types";
 import type { ReviewRow } from "@/lib/review/buildReview";
+import { ReasonText } from "./ReasonText";
 import { ActionButton, MarkReviewedButton } from "./RowButtons";
+import { StudentLink } from "./StudentLink";
 
 export type RowSize = "large" | "medium" | "small";
 
@@ -18,10 +19,12 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
     <li
       id={`student-${row.id}`}
       data-new={row.newSince ? true : undefined}
-      className={`group grid scroll-mt-4 grid-cols-1 items-center gap-x-6 gap-y-px border-line px-4 pt-2.5 pb-2 not-first:border-t target:bg-highlight lg:grid-cols-[200px_1fr_auto] lg:px-[26px] data-new:bg-new ${style.row}`}
+      className={`group grid grid-cols-1 items-center gap-x-6 gap-y-px border-line px-4 pt-2.5 pb-2 not-first:border-t has-[a:focus]:bg-highlight lg:grid-cols-[200px_1fr_auto] lg:px-[26px] data-new:bg-new ${style.row}`}
     >
       <div className="flex flex-wrap items-baseline gap-x-2.5 lg:block">
-        <h3 className={`font-heading leading-tight font-bold tracking-tight ${style.name}`}>{row.name}</h3>
+        <h3 className={`font-heading leading-tight font-bold tracking-tight ${style.name}`}>
+          <StudentLink id={row.id} name={row.name} />
+        </h3>
         <p className="text-[15px] text-quiet">{row.stage}</p>
       </div>
       <div className="text-[15px] text-quiet">
@@ -37,20 +40,5 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
         <MarkReviewedButton studentName={row.name} size={size} />
       </div>
     </li>
-  );
-}
-
-// The time words turn red when something is late or at most 3 days away.
-function ReasonText({ reason }: { reason: Reason }) {
-  if (!reason.timeWords) return reason.text;
-
-  const [before, after] = reason.text.split(reason.timeWords);
-  const isVeryClose = reason.daysLeft !== null && reason.daysLeft <= 3;
-  return (
-    <>
-      {before}
-      <span className={`whitespace-nowrap ${isVeryClose ? "text-late" : ""}`}>{reason.timeWords}</span>
-      {after}
-    </>
   );
 }

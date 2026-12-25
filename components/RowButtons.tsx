@@ -30,7 +30,7 @@ export function MarkReviewedButton({ studentName, size }: Props) {
       disabled
       aria-label={`Mark reviewed: ${studentName}`}
       title="Not ready yet"
-      className={`bg-soft px-2 min-[360px]:px-3.5 text-[15px] font-medium text-quiet group-target:bg-white group-data-new:bg-white ${shape} ${heights[size]}`}
+      className={`bg-soft px-2 min-[360px]:px-3.5 text-[15px] font-medium text-quiet group-has-[a:focus]:bg-white group-data-new:bg-white ${shape} ${heights[size]}`}
     >
       Mark reviewed
     </button>

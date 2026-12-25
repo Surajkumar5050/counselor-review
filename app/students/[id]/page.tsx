@@ -1,0 +1,48 @@
+// One student: why they need you, what's open, what was said, and who they are. View only.
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { BackLink } from "@/components/student/BackLink";
+import { DateSection } from "@/components/student/DateSection";
+import { FieldList } from "@/components/student/FieldList";
+import { HistorySection } from "@/components/student/HistorySection";
+import { PhoneFold } from "@/components/student/PhoneFold";
+import { StudentHeader } from "@/components/student/StudentHeader";
+import { TaskSection } from "@/components/student/TaskSection";
+import { WhyTheyNeedYou } from "@/components/student/WhyTheyNeedYou";
+import { loadStudent } from "@/lib/student/loadStudent";
+
+export const metadata: Metadata = { title: "Student" };
+
+export default async function StudentPage({ params }: PageProps<"/students/[id]">) {
+  await connection(); // Load on every visit, not once at build time.
+  const { id } = await params;
+  const page = await loadStudent(id);
+  if (!page) notFound();
+
+  return (
+    <>
+      <BackLink studentId={page.review.id} />
+      <StudentHeader page={page} />
+      <WhyTheyNeedYou review={page.review} />
+      <div className="grid gap-3 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-4">
+        <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+          <TaskSection tasks={page.tasks} />
+          <DateSection dates={page.dates} />
+          <HistorySection history={page.history} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+          <PhoneFold title="Profile">
+            <FieldList fields={page.profile} />
+          </PhoneFold>
+          <PhoneFold title="Goals">
+            <FieldList fields={page.goals} />
+          </PhoneFold>
+          <PhoneFold title="In their own words">
+            <FieldList fields={page.ownWords} labels="above" />
+          </PhoneFold>
+        </div>
+      </div>
+    </>
+  );
+}

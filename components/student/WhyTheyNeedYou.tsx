@@ -1,0 +1,33 @@
+// Why this student needs attention, with the same buttons as the weekly review. Or that they're on track, and what's next.
+import type { ReviewRow } from "@/lib/review/buildReview";
+import { ReasonText } from "../ReasonText";
+import { ActionButton, MarkReviewedButton } from "../RowButtons";
+
+export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
+  const isOnTrack = review.rule === 6;
+  const size = review.rule === 1 ? "large" : "medium"; // Solid button only when it's urgent, like the weekly review.
+
+  return (
+    <section
+      aria-label={isOnTrack ? "On track" : "Why they need you"}
+      className="flex flex-col gap-3 rounded-[18px] bg-white px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-[26px] lg:py-5"
+    >
+      <div className="text-quiet">
+        {review.newSince && (
+          <p className="text-[15px] font-semibold text-accent">New since your review on {review.newSince}</p>
+        )}
+        <p className="text-xl leading-snug font-semibold text-balance text-ink lg:text-[23px]">
+          <ReasonText reason={review.reason} />
+        </p>
+        {isOnTrack && <p>{review.next ? `Next: ${review.next}` : "Nothing coming up"}</p>}
+        {review.also.length > 0 && <p>Also: {review.also.join(", ")}</p>}
+        {review.seenBefore.length > 0 && <p>You saw before: {review.seenBefore.join(", ")}</p>}
+        {review.isReviewed && <p>Reviewed this week</p>}
+      </div>
+      <div className="flex gap-2 min-[360px]:gap-2.5">
+        {review.reason.button && <ActionButton label={review.reason.button} studentName={review.name} size={size} />}
+        {!review.isReviewed && <MarkReviewedButton studentName={review.name} size={size} />}
+      </div>
+    </section>
+  );
+}
