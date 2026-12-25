@@ -1,5 +1,6 @@
 // The weekly review: who needs you first, why, and what to do next.
 import { connection } from "next/server";
+import { FindStudent } from "@/components/FindStudent";
 import { NobodyNeedsYou } from "@/components/NobodyNeedsYou";
 import { OnTrackList } from "@/components/OnTrackList";
 import { ReturnToStudent } from "@/components/ReturnToStudent";
@@ -16,7 +17,11 @@ export default async function WeeklyReviewPage() {
 
   return (
     <>
-      <ReviewHeader weekOf={review.weekOf} reviewed={review.reviewed.length} total={review.total} />
+      <ReviewHeader reviewed={review.reviewed.length} total={review.total} />
+      <div className="relative flex items-center justify-between gap-3">
+        <p className="text-[15px] text-quiet">Week of {review.weekOf}</p>
+        <FindStudent students={review.toFind} />
+      </div>
       <WeekStrip days={review.days} />
       {needsYou === 0 && <NobodyNeedsYou />}
       <StudentSection title="Urgent" rows={review.urgent} size="large" />
