@@ -6,6 +6,7 @@ const slideTime = 180;
 
 export function changeSmoothly(box: HTMLElement | null, change: () => void) {
   const before = box?.offsetHeight;
+  box?.getAnimations().forEach((slide) => slide.cancel()); // One may still be running, and would hide the new height.
   flushSync(change); // Now, so the new height can be measured.
   const after = box?.offsetHeight;
   if (before === after || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
