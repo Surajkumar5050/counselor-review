@@ -25,6 +25,7 @@ async function resetDemoData() {
     async (tx) => {
       // Also empties every table linked to students, and starts ids at 1 again so links keep working.
       await tx.$executeRaw`TRUNCATE TABLE "students" RESTART IDENTITY CASCADE`;
+      await tx.suggestionAnswer.deleteMany(); // They can quote notes that visitors typed.
 
       const saved = await tx.student.createManyAndReturn({
         data: demoStudents.map(studentFields),

@@ -172,3 +172,22 @@ model Change {
   @@index([studentId])
   @@map("changes")
 }
+
+/// Answers from the AI, so the same note is never paid for twice. The seed clears them.
+model SuggestionAnswer {
+  key       String   @id /// Made from the note, its date and the open tasks. See lib/suggestions/suggestTasks.ts.
+  answer    String
+  createdAt DateTime @default(now())
+
+  @@map("suggestion_answers")
+}
+
+/// How often AI suggestions were asked for each day. Not linked to students, so a fresh seed doesn't reset the limit.
+model SuggestionCount {
+  day     DateTime @db.Date
+  visitor String /// A code made from their address, or "everyone" for the day's total.
+  count   Int
+
+  @@id([day, visitor])
+  @@map("suggestion_counts")
+}
