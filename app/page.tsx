@@ -2,6 +2,7 @@
 import { connection } from "next/server";
 import { NobodyNeedsYou } from "@/components/NobodyNeedsYou";
 import { OnTrackList } from "@/components/OnTrackList";
+import { ReturnToStudent } from "@/components/ReturnToStudent";
 import { ReviewHeader } from "@/components/ReviewHeader";
 import { ReviewedList } from "@/components/ReviewedList";
 import { StudentSection } from "@/components/StudentSection";
@@ -23,6 +24,7 @@ export default async function WeeklyReviewPage() {
       <StudentSection title="Check their info" rows={review.checkInfo} size="small" />
       <OnTrackList rows={review.onTrack} />
       <ReviewedList rows={review.reviewed} />
+      <ReturnToStudent />
     </>
   );
 }

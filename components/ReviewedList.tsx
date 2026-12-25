@@ -1,6 +1,7 @@
 // Students already reviewed this week. They come back on Monday, or sooner if something new comes up.
 import type { ReviewRow } from "@/lib/review/buildReview";
 import { FoldingList, ListRow } from "./FoldingList";
+import { StudentLink } from "./StudentLink";
 
 export function ReviewedList({ rows }: { rows: ReviewRow[] }) {
   return (
@@ -11,7 +12,9 @@ export function ReviewedList({ rows }: { rows: ReviewRow[] }) {
       <ul className="gap-x-5 lg:columns-2">
         {rows.map((row) => (
           <ListRow key={row.id} studentId={row.id}>
-            <h3 className="font-semibold">{row.name}</h3>
+            <h3 className="font-semibold">
+              <StudentLink id={row.id} name={row.name} />
+            </h3>
             <button
               type="button"
               disabled

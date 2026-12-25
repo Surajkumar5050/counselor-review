@@ -1,6 +1,7 @@
 // Students who need nothing right now, with what's coming up for each.
 import type { ReviewRow } from "@/lib/review/buildReview";
 import { FoldingList, ListRow } from "./FoldingList";
+import { StudentLink } from "./StudentLink";
 
 export function OnTrackList({ rows }: { rows: ReviewRow[] }) {
   if (rows.length === 0) return null;
@@ -12,7 +13,9 @@ export function OnTrackList({ rows }: { rows: ReviewRow[] }) {
         {rows.map((row) => (
           <ListRow key={row.id} studentId={row.id}>
             <div>
-              <h3 className="font-semibold">{row.name}</h3>
+              <h3 className="font-semibold">
+                <StudentLink id={row.id} name={row.name} />
+              </h3>
               <p className="text-[15px] text-quiet first-letter:uppercase">{row.next ?? "Nothing coming up"}</p>
             </div>
             <CheckButton studentName={row.name} />
