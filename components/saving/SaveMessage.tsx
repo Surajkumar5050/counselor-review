@@ -1,5 +1,6 @@
 "use client";
-// One message with Undo. It sits over the page's top strip, which never has row buttons under it.
+// One message with Undo. It sits in the page's top strip, where it never covers a button:
+// in the empty space on a wide screen, and on a phone BackLink moves down to make room.
 import { useEffect, useEffectEvent, useRef } from "react";
 import { undoChange } from "@/app/actions";
 import { focusFirst, isFocusIn } from "@/lib/focus";
@@ -41,12 +42,15 @@ export function SaveMessage({ message, onClose }: { message: Message; onClose: (
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-1.5 z-20 mx-auto max-w-[1140px] px-3.5 lg:px-[30px]">
+    <div
+      data-save-message
+      className="pointer-events-none fixed inset-x-0 top-1.5 z-20 mx-auto flex max-w-[1140px] px-3.5 lg:justify-end lg:pr-[190px]"
+    >
       <div
         ref={box}
         tabIndex={-1}
         onKeyDown={(event) => event.key === "Escape" && close()}
-        className="slide-down pointer-events-auto flex min-h-[50px] items-center gap-1 rounded-2xl bg-ink py-0.5 pr-1 pl-4 text-[15px] leading-tight font-medium text-white lg:w-fit"
+        className="slide-down pointer-events-auto flex min-h-[50px] grow items-center gap-1 rounded-2xl bg-ink py-0.5 pr-1 pl-4 text-[15px] leading-tight font-medium text-white lg:grow-0"
       >
         <p className="grow py-1 lg:pr-4">{message.message}</p>
         {changeId !== null && (
