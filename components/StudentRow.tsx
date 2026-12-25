@@ -1,5 +1,6 @@
 // One student who needs attention: who they are, why, and the two buttons.
 import type { ReviewRow } from "@/lib/review/buildReview";
+import { AlsoLine } from "./AlsoLine";
 import { ReasonText } from "./ReasonText";
 import { ActionButton, MarkReviewedButton } from "./RowButtons";
 import { StudentLink } from "./StudentLink";
@@ -9,7 +10,7 @@ export type RowSize = "large" | "medium" | "small";
 const sizes = {
   large: { row: "lg:py-[15px]", name: "text-xl lg:text-[23px]", reason: "text-lg font-semibold lg:text-xl" },
   medium: { row: "lg:py-[11px]", name: "text-lg lg:text-[19px]", reason: "text-[17px] font-semibold" },
-  small: { row: "lg:py-2", name: "text-lg lg:text-[17px]", reason: "text-[17px] font-medium lg:text-base" },
+  small: { row: "lg:py-2", name: "text-lg lg:text-[17px]", reason: "text-[17px] font-semibold lg:text-base" },
 };
 
 export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
@@ -35,7 +36,7 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
           <p className={`leading-snug text-balance text-ink ${style.reason}`}>
             <ReasonText reason={row.reason} />
           </p>
-          {row.also.length > 0 && <p>Also: {row.also.join(", ")}</p>}
+          <AlsoLine also={row.also} />
           {row.seenBefore.length > 0 && <p>You saw before: {row.seenBefore.join(", ")}</p>}
         </div>
         <div className="mt-[7px] flex gap-2 min-[360px]:gap-2.5 lg:mt-0">

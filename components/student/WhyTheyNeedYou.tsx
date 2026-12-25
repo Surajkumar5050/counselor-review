@@ -1,5 +1,6 @@
 // Why this student needs attention, with the same buttons as the weekly review. Or that they're on track, and what's next.
 import type { ReviewRow } from "@/lib/review/buildReview";
+import { AlsoLine } from "../AlsoLine";
 import { ReasonText } from "../ReasonText";
 import { ActionButton, MarkReviewedButton } from "../RowButtons";
 
@@ -22,7 +23,7 @@ export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
           <ReasonText reason={review.reason} />
         </p>
         {isOnTrack && <p>{review.next ? `Next: ${review.next}` : "Nothing coming up"}</p>}
-        {review.also.length > 0 && <p>Also: {review.also.join(", ")}</p>}
+        <AlsoLine also={review.also} />
         {review.seenBefore.length > 0 && <p>You saw before: {review.seenBefore.join(", ")}</p>}
         {review.isReviewed && <p>Reviewed this week</p>}
       </div>
