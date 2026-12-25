@@ -100,7 +100,7 @@ function ContactFields() {
 }
 
 function DeadlineFields({ date }: { date: Date }) {
-  const [action, setAction] = useState("submit deadline");
+  const [action, setAction] = useState(""); // Nothing is picked at first, so a careless Save can't mark it submitted.
   return (
     <>
       <Choice
@@ -110,7 +110,6 @@ function DeadlineFields({ date }: { date: Date }) {
           { value: "submit deadline", label: "Submitted" },
           { value: "move deadline", label: "Change date" },
         ]}
-        chosen={action}
         onChoose={setAction}
       />
       {action === "move deadline" && <ComingDateField label="New deadline" start={date} />}
@@ -128,7 +127,6 @@ function HeldOrMissedFields({ notes }: { notes: string | null }) {
           { value: "mark held", label: "Held" },
           { value: "mark missed", label: "Missed" },
         ]}
-        chosen="mark held"
       />
       <NoteField label="Notes" start={notes} />
     </>

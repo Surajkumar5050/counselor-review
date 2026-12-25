@@ -1,7 +1,8 @@
 "use client";
 // The window every form opens in. If saving fails it stays open, with everything still typed in.
-import { useId, useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import type { FormToOpen } from "@/lib/saving/forms";
+import { whatIsMissing } from "@/lib/saving/whatIsMissing";
 import { FormFields } from "./FormFields";
 import { formTitle } from "./formTitle";
 import { useFormSave } from "./useFormSave";
@@ -21,6 +22,7 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
   const {
     isSaving,
     problem,
+    setProblem,
     form: formProps,
   } = useFormSave({
     studentId,
@@ -31,6 +33,23 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
       if (!dialog.current?.open) dialog.current?.showModal(); // Pressing Escape twice closes it even while saving.
     },
   });
+
+  const [isReady, setIsReady] = useState(() => whatIsMissing(form, {}) === null);
+  const missingIn = (fields: HTMLFormElement) => whatIsMissing(form, Object.fromEntries(new FormData(fields)));
+
+  function onChange(fields: HTMLFormElement) {
+    formProps.onChange();
+    setProblem("");
+    setIsReady(missingIn(fields) === null);
+  }
+
+  // Pressing Enter in a field comes here too, because the browser then clicks Save itself.
+  function onSave(event: MouseEvent<HTMLButtonElement>) {
+    const missing = event.currentTarget.form && missingIn(event.currentTarget.form);
+    if (!missing) return;
+    event.preventDefault();
+    setProblem(missing);
+  }
 
   useLayoutEffect(() => {
     const opened = dialog.current;
@@ -52,7 +71,11 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
         {title}
       </h2>
       {detail && <p className="text-quiet">{detail}</p>}
-      <form {...formProps} className="mt-4 flex flex-col gap-4">
+      <form
+        onSubmit={formProps.onSubmit}
+        onChange={(event) => onChange(event.currentTarget)}
+        className="mt-4 flex flex-col gap-4"
+      >
         <FormFields form={form} />
         <p role="alert" className="font-medium text-late empty:hidden">
           {problem}
@@ -60,8 +83,9 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
         <div className="flex gap-2.5">
           <button
             type="submit"
-            aria-disabled={isSaving} // Not "disabled", so the keyboard is still here if saving fails.
-            className="h-12 flex-1 cursor-pointer rounded-full bg-accent px-5 font-semibold text-white aria-disabled:cursor-default"
+            onClick={onSave}
+            aria-disabled={isSaving || !isReady} // Not "disabled", so it can still say what's missing, and keeps the keyboard.
+            className={`h-12 flex-1 cursor-pointer rounded-full px-5 font-semibold aria-disabled:cursor-default ${isReady ? "bg-accent text-white" : "bg-track text-quiet"}`}
           >
             {isSaving ? "Saving…" : "Save"}
           </button>

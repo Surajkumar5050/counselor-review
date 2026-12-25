@@ -25,7 +25,7 @@ type ChoiceProps = {
   onChoose?: (value: string) => void;
 };
 
-// A few buttons where one can be picked.
+// A few buttons where one can be picked. The picked one is light with a check, so it never looks like Save.
 export function Choice({ name, label, options, chosen, onChoose }: ChoiceProps) {
   return (
     <fieldset className={`grid gap-2 ${options.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
@@ -33,7 +33,7 @@ export function Choice({ name, label, options, chosen, onChoose }: ChoiceProps) 
       {options.map((option) => (
         <label
           key={option.value}
-          className="relative grid h-12 cursor-pointer place-items-center rounded-full border-[1.5px] border-outline font-semibold text-accent has-checked:border-accent has-checked:bg-accent has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+          className="relative flex h-12 cursor-pointer items-center justify-center gap-1 rounded-full border-[1.5px] border-outline font-semibold text-accent has-checked:border-accent has-checked:bg-highlight has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
         >
           <input
             type="radio"
@@ -42,12 +42,25 @@ export function Choice({ name, label, options, chosen, onChoose }: ChoiceProps) 
             required
             defaultChecked={option.value === chosen}
             onChange={() => onChoose?.(option.value)}
-            className="sr-only"
+            className="peer sr-only"
           />
+          <CheckMark />
           {option.label}
         </label>
       ))}
     </fieldset>
+  );
+}
+
+function CheckMark() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className="hidden size-3 shrink-0 fill-none min-[360px]:size-3.5 stroke-current stroke-[2.5] peer-checked:block"
+    >
+      <path d="M3 8.5l3.2 3.2L13 4.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

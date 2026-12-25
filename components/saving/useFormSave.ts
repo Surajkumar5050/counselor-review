@@ -40,5 +40,5 @@ export function useFormSave({ studentId, recordId, returnTo, onSaved, onProblem 
   // A change makes it a new form, so a second try never keeps the older words.
   const onChange = () => setFormId(crypto.randomUUID());
 
-  return { isSaving, problem, form: { onSubmit, onChange } };
+  return { isSaving, problem, setProblem, form: { onSubmit, onChange } };
 }
