@@ -4,9 +4,15 @@ import type { StudentToRank } from "../ranking/types";
 
 export type StripDay = {
   label: string; // "Today", then "Fri", "Sat" and so on.
+  inWords: string; // "today" or "on Saturday", for screen readers.
   date: number;
-  events: { studentId: number; name: string; what: string }[];
+  events: StripEvent[]; // Deadlines, MCATs and interviews first, then sessions by time.
 };
+
+export type StripEvent = { studentId: number; name: string; what: string };
+
+// A busy day shows this many at first.
+const shownOnBusyDay = 3;
 
 type Student = StudentToRank & { id: number };
 
@@ -15,10 +21,18 @@ export function nextSevenDays(students: Student[], today: Date): StripDay[] {
     const day = addDays(today, daysLeft);
     return {
       label: daysLeft === 0 ? "Today" : dayName(day, "short"),
+      inWords: daysLeft === 0 ? "today" : `on ${dayName(day, "long")}`,
       date: day.getUTCDate(),
       events: [...datesOn(day, students), ...sessionsOn(day, students)],
     };
   });
+}
+
+// What a day shows at first, and the rest for its "+2 more" button.
+// If only one would be left, it shows too, because the button takes the same room.
+export function splitBusyDay(events: StripEvent[]) {
+  const rest = events.slice(shownOnBusyDay);
+  return rest.length > 1 ? { first: events.slice(0, shownOnBusyDay), rest } : { first: events, rest: [] };
 }
 
 function datesOn(day: Date, students: Student[]) {
