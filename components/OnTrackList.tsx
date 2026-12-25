@@ -8,7 +8,7 @@ export function OnTrackList({ rows }: { rows: ReviewRow[] }) {
 
   return (
     <FoldingList title={`${rows.length} on track`} note={first.next ? `Next: ${first.name}, ${first.next}` : undefined}>
-      <ul className="gap-x-5 md:columns-2">
+      <ul className="gap-x-5 lg:columns-2">
         {rows.map((row) => (
           <ListRow key={row.id} studentId={row.id}>
             <div>
@@ -30,7 +30,7 @@ function CheckButton({ studentName }: { studentName: string }) {
       disabled
       aria-label={`Mark reviewed: ${studentName}`}
       title="Mark reviewed (not ready yet)"
-      className="grid size-[46px] shrink-0 place-items-center rounded-full text-quiet disabled:cursor-not-allowed md:size-9"
+      className="grid size-[46px] shrink-0 place-items-center rounded-full text-quiet disabled:cursor-not-allowed lg:size-9"
     >
       <svg viewBox="0 0 16 16" aria-hidden="true" className="size-[17px] fill-none stroke-current stroke-2">
         <path d="M3 8.5l3.2 3.2L13 4.8" strokeLinecap="round" strokeLinejoin="round" />

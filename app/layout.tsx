@@ -14,7 +14,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${figtree.variable} ${bricolage.variable}`}>
       <body className="bg-page font-sans text-[17px] leading-snug text-ink">
-        <main className="mx-auto flex max-w-[1140px] flex-col gap-3 px-3.5 pt-[18px] pb-8 md:gap-4 md:px-[30px] md:pt-9 md:pb-12">
+        <main className="mx-auto flex max-w-[1140px] flex-col gap-3 px-3.5 pt-[18px] pb-8 lg:gap-4 lg:px-[30px] lg:pt-9 lg:pb-12">
           {children}
         </main>
       </body>

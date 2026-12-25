@@ -14,9 +14,9 @@ export function JumpLink({ studentId, name, what }: Props) {
     <a
       href={`#student-${studentId}`}
       onClick={openTheirList}
-      className="group flex min-h-12 flex-col justify-center rounded-md px-0.5 text-[15px] font-normal whitespace-nowrap text-quiet md:block md:min-h-0"
+      className="group flex min-h-12 flex-col justify-center rounded-md px-0.5 text-[15px] font-normal whitespace-nowrap text-quiet lg:block lg:min-h-0"
     >
-      <span className="font-semibold text-accent underline-offset-3 group-hover:underline md:mr-2">{name}</span>
+      <span className="font-semibold text-accent underline-offset-3 group-hover:underline lg:mr-2">{name}</span>
       {what}
     </a>
   );
