@@ -25,6 +25,7 @@ export default async function WeeklyReviewPage() {
       <OnTrackList rows={review.onTrack} />
       <ReviewedList rows={review.reviewed} />
       <ReturnToStudent />
+      <p className="px-4 text-[15px] text-quiet lg:px-[26px]">Demo with fictional students. Resets every night.</p>
     </>
   );
 }
