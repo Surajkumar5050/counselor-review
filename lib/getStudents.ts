@@ -1,7 +1,7 @@
 // Loads students with their dates, tasks, sessions and contacts. Anything the counselor removed is left out.
 import { db } from "./db";
 
-const theirRecords = {
+export const theirRecords = {
   keyDates: true,
   tasks: { where: { removedAt: null } },
   sessions: { where: { removedAt: null } },

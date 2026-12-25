@@ -160,8 +160,12 @@ model Change {
   before     Json?
   after      Json?
   createdAt  DateTime @default(now())
+  formId     String?  @unique @db.Uuid /// Made when a form opens, so sending it twice saves once.
+  undoesId   Int?     @unique /// Set on an undo: the change it took back. Unique, so nothing is undone twice.
 
-  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  student  Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  undoes   Change? @relation("Undo", fields: [undoesId], references: [id], onDelete: Cascade)
+  undoneBy Change? @relation("Undo")
 
   @@index([studentId])
   @@map("changes")

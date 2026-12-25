@@ -49,6 +49,12 @@ export function reviewStudent(student: StudentToReview, today: Date): ReviewRow 
   return toRow(ranked, today);
 }
 
+// What to save when a student is marked reviewed. A reason that isn't in this list later is new.
+export function reasonsToSave(student: StudentToReview, today: Date) {
+  const [{ mainReason, otherReasons }] = rankStudents([student], today);
+  return [mainReason, ...otherReasons].filter((reason) => !isOnTrack(reason)).map(reasonName);
+}
+
 function toRow({ student, mainReason, otherReasons }: RankedStudent<StudentToReview>, today: Date): ReviewRow {
   const reasons = [mainReason, ...otherReasons];
   const reviewedOn = reviewDayThisWeek(student, today);
@@ -81,12 +87,15 @@ function reviewDayThisWeek(student: StudentToReview, today: Date) {
 }
 
 function isNew(reason: Reason, student: StudentToReview) {
-  const isOnTrack = reason.rule === 6;
-  return !isOnTrack && !student.reasonsAtReview.includes(reasonName(reason));
+  return !isOnTrack(reason) && !student.reasonsAtReview.includes(reasonName(reason));
+}
+
+function isOnTrack(reason: Reason) {
+  return reason.rule === 6;
 }
 
 // The reason without its time words, so "Essay 5 days late" and "Essay 6 days late" are the same reason.
 // This is what gets saved in reasonsAtReview.
-export function reasonName(reason: Reason) {
+function reasonName(reason: Reason) {
   return reason.text.replace(reason.timeWords ?? "", "").trim();
 }

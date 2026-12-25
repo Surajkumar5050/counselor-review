@@ -1,8 +1,8 @@
 // How ranked students are sorted into the sections of the weekly review page.
 import { expect, test } from "vitest";
-import { booked, day, deadline, held, interview, makeStudent, mcat, task, today } from "../ranking/testHelpers";
+import { booked, contact, day, deadline, held, interview, makeStudent, mcat, task, today } from "../ranking/testHelpers";
 import type { StudentToRank } from "../ranking/types";
-import { buildReview, type StudentToReview } from "./buildReview";
+import { buildReview, reasonsToSave, type StudentToReview } from "./buildReview";
 
 let nextId = 1;
 
@@ -150,4 +150,49 @@ test("the next 7 days show open dates and booked sessions, today to day 6", () =
     [],
     ["Priya: MCAT"],
   ]);
+});
+
+// What "Mark reviewed" does to a student.
+function markReviewed(before: StudentToReview, when: Date): StudentToReview {
+  return { ...before, lastReviewedAt: when, reasonsAtReview: reasonsToSave(before, today) };
+}
+
+test("mark reviewed saves every reason without its time words, and nothing when on track", () => {
+  const maya = student("Maya", { keyDates: [deadline("Burrell secondary", -1)], tasks: [task("Essay", -5)] });
+  expect(reasonsToSave(maya, today)).toEqual(["Burrell secondary", "Essay"]);
+  expect(reasonsToSave(student("On track"), today)).toEqual([]);
+});
+
+test("after mark reviewed they stay away as days pass, until something new comes up", () => {
+  const reviewed = markReviewed(student("Maya", { tasks: [task("Essay", -5)] }), thisMonday);
+  expect(names(buildReview([reviewed], day(2)).reviewed)).toEqual(["Maya"]);
+
+  const newLateTask = { ...reviewed, tasks: [...reviewed.tasks, task("Activities list", -1)] };
+  const [row] = buildReview([newLateTask], today).thisWeek;
+  expect(row).toMatchObject({ newSince: "Monday", isReviewed: false });
+  expect(row.reason.text).toBe("Activities list 1 day late");
+});
+
+test("an on track student comes back when they get their first reason", () => {
+  const reviewed = markReviewed(student("Leo"), thisMonday);
+  const late = { ...reviewed, tasks: [task("Essay", -1)] };
+  expect(names(buildReview([late], today).thisWeek)).toEqual(["Leo"]);
+});
+
+test("every review starts fresh at midnight Eastern on Monday, in winter and summer", () => {
+  const contacts = [{ contactedOn: new Date("2027-01-02") }, { contactedOn: new Date("2027-07-02") }]; // So "No contact" stays quiet.
+  const reviewedOn = (when: string) => [student("Ben", { contacts, lastReviewedAt: new Date(when) })];
+  // Monday January 4 starts at 5:00 UTC in winter. Monday July 5 starts at 4:00 UTC in summer.
+  expect(buildReview(reviewedOn("2027-01-04T04:59:00Z"), new Date("2027-01-04")).reviewed).toHaveLength(0);
+  expect(buildReview(reviewedOn("2027-01-04T05:00:00Z"), new Date("2027-01-04")).reviewed).toHaveLength(1);
+  expect(buildReview(reviewedOn("2027-07-05T03:59:00Z"), new Date("2027-07-05")).reviewed).toHaveLength(0);
+  expect(buildReview(reviewedOn("2027-07-05T04:00:00Z"), new Date("2027-07-05")).reviewed).toHaveLength(1);
+});
+
+test("logging a contact clears no contact, but a late essay keeps them in the list", () => {
+  const quiet = { tasks: [task("Essay", -5)], sessions: [held(-30)] };
+  expect(buildReview([student("Devon", quiet)], today).thisWeek[0].also).toEqual(["No contact for 30 days"]);
+  const [row] = buildReview([student("Devon", { ...quiet, contacts: [contact(0)] })], today).thisWeek;
+  expect(row.reason.text).toBe("Essay 5 days late");
+  expect(row.also).toEqual([]);
 });
