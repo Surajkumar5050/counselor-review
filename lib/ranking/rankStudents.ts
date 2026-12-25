@@ -67,20 +67,22 @@ function onTrackReason(student: StudentToRank, today: Date): Reason {
   return {
     rule: 6,
     text: "On track",
+    timeWords: null,
     nextAction: next ? `Nothing needed now. Next up: ${next.title} ${whenIs(next.daysLeft)}` : "Nothing needed now",
+    button: null,
     daysLeft: next ? next.daysLeft : null,
   };
 }
 
 // The closest open task, date or session.
-function nextUp(student: StudentToRank, today: Date) {
+export function nextUp(student: StudentToRank, today: Date) {
   const openWork = [
     ...student.tasks.map((task) => ({ title: task.title, day: task.dueDate, completedAt: task.completedAt })),
     ...student.keyDates.map((keyDate) => ({ title: keyDate.title, day: keyDate.date, completedAt: keyDate.completedAt })),
   ]
     .filter((item) => !item.completedAt)
     .map((item) => ({ title: item.title, daysLeft: daysUntil(item.day, today) }));
-  const sessions = bookedSessionDays(student, today).map((daysLeft) => ({ title: "Session", daysLeft }));
+  const sessions = bookedSessionDays(student, today).map((daysLeft) => ({ title: "session", daysLeft }));
 
   return [...openWork, ...sessions]
     .filter((item) => item.daysLeft >= 0)

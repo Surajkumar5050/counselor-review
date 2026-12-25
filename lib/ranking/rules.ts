@@ -10,21 +10,18 @@ export function deadlineReasons(student: StudentToRank, today: Date): Reason[] {
     .filter((keyDate) => keyDate.type === "deadline" && !keyDate.completedAt)
     .map((deadline) => ({ title: deadline.title, daysLeft: daysUntil(deadline.date, today) }))
     .filter(({ daysLeft }) => daysLeft <= limits.deadlineSoonDays)
-    .map(({ title, daysLeft }) =>
-      daysLeft < 0
-        ? {
-            rule: 1,
-            text: `${title} missed by ${countDays(-daysLeft)}`,
-            nextAction: "Check if it was sent, then mark it submitted",
-            daysLeft,
-          }
-        : {
-            rule: 1,
-            text: `${title} due ${whenIs(daysLeft)}`,
-            nextAction: "Check it's ready, then mark it submitted",
-            daysLeft,
-          },
-    );
+    .map(({ title, daysLeft }) => {
+      const isMissed = daysLeft < 0;
+      const timeWords = isMissed ? `missed by ${countDays(-daysLeft)}` : whenIs(daysLeft);
+      return {
+        rule: 1,
+        text: isMissed ? `${title} ${timeWords}` : `${title} due ${timeWords}`,
+        timeWords,
+        nextAction: isMissed ? "Check if it was sent, then mark it submitted" : "Check it's ready, then mark it submitted",
+        button: "Update deadline",
+        daysLeft,
+      };
+    });
 }
 
 // Rule 1: an MCAT or interview is only days away and no prep session is booked.
@@ -43,7 +40,9 @@ export function lateTaskReasons(student: StudentToRank, today: Date): Reason[] {
     .map(({ title, daysLeft }) => ({
       rule: 2,
       text: `${title} ${countDays(-daysLeft)} late`,
+      timeWords: `${countDays(-daysLeft)} late`,
       nextAction: "Ask for it, or agree on a new date",
+      button: "Log contact",
       daysLeft,
     }));
 }
@@ -65,7 +64,9 @@ export function noContactReasons(student: StudentToRank, today: Date): Reason[] 
     {
       rule: 4,
       text: `No contact for ${countDays(daysQuiet)}`,
+      timeWords: `for ${countDays(daysQuiet)}`,
       nextAction: "Call, email or text them",
+      button: "Log contact",
       daysLeft: null,
     },
   ];
@@ -74,8 +75,10 @@ export function noContactReasons(student: StudentToRank, today: Date): Reason[] 
 // Rule 5: something the ranking depends on is missing.
 export function missingInfoReasons(student: StudentToRank, today: Date): Reason[] {
   const reasons: Reason[] = [];
-  if (!student.entryYear) reasons.push(infoReason("Application cycle missing", "Ask when they plan to apply"));
-  if (!student.targetDegree) reasons.push(infoReason("Target degree missing", "Ask if they want MD, DO or MD/PhD"));
+  if (!student.entryYear) reasons.push(infoReason("Application cycle missing", "Ask when they plan to apply", "Add cycle"));
+  if (!student.targetDegree) {
+    reasons.push(infoReason("Target degree missing", "Ask if they want MD, DO or MD/PhD", "Add degree"));
+  }
 
   const appliesByNextCycle = student.entryYear !== null && student.entryYear <= interviewingYear(today) + 1;
   if (!appliesByNextCycle || student.mcatScore !== null) return reasons;
@@ -84,9 +87,9 @@ export function missingInfoReasons(student: StudentToRank, today: Date): Reason[
     .filter((keyDate) => keyDate.type === "mcat")
     .map((mcat) => daysUntil(mcat.date, today));
   if (mcatDays.length === 0) {
-    reasons.push(infoReason("MCAT date missing, can't check prep", "Ask for their MCAT date"));
+    reasons.push(infoReason("MCAT date missing, can't check prep", "Ask for their MCAT date", "Add MCAT date"));
   } else if (mcatDays.every((daysLeft) => daysLeft <= -limits.mcatScoreExpectedDays)) {
-    reasons.push(infoReason("MCAT score not recorded", "Ask for their MCAT score"));
+    reasons.push(infoReason("MCAT score not recorded", "Ask for their MCAT score", "Add MCAT score"));
   }
   return reasons;
 }
@@ -99,16 +102,15 @@ export function conflictingInfoReasons(student: StudentToRank, today: Date): Rea
   if (mcats.length > 1) {
     const dates = mcats.map((mcat) => shortDate(mcat.date)).join(" and ");
     reasons.push({
-      ...infoReason(`More than one MCAT date, ${dates}`, "Ask which MCAT date is right"),
+      ...infoReason(`More than one MCAT date, ${dates}`, "Ask which MCAT date is right", "Fix MCAT date"),
       daysLeft: daysUntil(mcats[0].date, today),
     });
   }
 
   const { currentStatus, graduationDate } = student;
   if (currentStatus === "gap_year" && graduationDate && daysUntil(graduationDate, today) > 0) {
-    reasons.push(
-      infoReason(`Marked as gap year, but graduates ${shortDate(graduationDate)}`, "Ask if they have graduated yet"),
-    );
+    const text = `Marked as gap year, but graduates ${shortDate(graduationDate)}`;
+    reasons.push(infoReason(text, "Ask if they have graduated yet", "Fix status"));
   }
   return reasons;
 }
@@ -180,11 +182,13 @@ function prepReason(rule: 1 | 3, title: string, daysLeft: number): Reason {
   return {
     rule,
     text: `${title} ${whenIs(daysLeft)}, no prep session booked`,
+    timeWords: whenIs(daysLeft),
     nextAction: "Book a prep session before it",
+    button: "Book session",
     daysLeft,
   };
 }
 
-function infoReason(text: string, nextAction: string): Reason {
-  return { rule: 5, text, nextAction, daysLeft: null };
+function infoReason(text: string, nextAction: string, button: string): Reason {
+  return { rule: 5, text, timeWords: null, nextAction, button, daysLeft: null };
 }
