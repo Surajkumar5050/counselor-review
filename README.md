@@ -107,7 +107,7 @@ suggestions aren't turned on, and everything else works.
   the words for it.
 - `suggestTasks.ts` is the whole flow. The tests run it with a fake AI.
 - `store.ts` keeps answers, so the same note is not paid for twice. It also holds
-  the limits: 20 a day for one visitor and 200 a day for everyone. Visitors are
+  the limits: 10 a day for one visitor and 50 a day for everyone. Visitors are
   counted with a code that changes daily, never their address.
 - One call waits 15 seconds at most and is never repeated by itself.
 - It has its own route, `app/api/suggest-tasks`, because server actions wait for

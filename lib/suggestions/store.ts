@@ -3,8 +3,8 @@ import { createHmac } from "node:crypto";
 import { isoDay } from "../dates";
 import { db } from "../db";
 
-const perVisitor = 20; // A day.
-const forEveryone = 200;
+const perVisitor = 10; // A day.
+const forEveryone = 50;
 
 export async function findAnswer(key: string) {
   const kept = await db.suggestionAnswer.findUnique({ where: { key } });
