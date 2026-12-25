@@ -39,7 +39,13 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
           {row.seenBefore.length > 0 && <p>You saw before: {row.seenBefore.join(", ")}</p>}
         </div>
         <div className="mt-[7px] flex gap-2 min-[360px]:gap-2.5 lg:mt-0">
-          <ActionButton label={row.reason.button} studentId={row.id} studentName={row.name} size={size} />
+          <ActionButton
+            label={row.reason.button}
+            form={row.form}
+            studentId={row.id}
+            studentName={row.name}
+            size={size}
+          />
           <MarkReviewedButton studentId={row.id} studentName={row.name} size={size} />
         </div>
       </div>

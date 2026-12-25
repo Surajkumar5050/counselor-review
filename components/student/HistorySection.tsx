@@ -1,6 +1,6 @@
 // Past sessions and contacts together, newest first. The notes are shown exactly as written.
 import type { Line } from "@/lib/student/types";
-import { LogContactButton } from "../saving/LogContactButton";
+import { FormButton } from "../saving/FormButton";
 import { Section } from "./Section";
 import { SmallFold } from "./SmallFold";
 
@@ -17,7 +17,8 @@ export function HistorySection({ studentId, studentName, history, hasLogButton }
       title="Sessions and contacts"
       button={
         hasLogButton && (
-          <LogContactButton
+          <FormButton
+            form={{ name: "Log contact" }}
             studentId={studentId}
             studentName={studentName}
             className="-my-1.5 -mr-3 h-11 shrink-0 rounded-full px-3 font-semibold text-accent hover:bg-soft"

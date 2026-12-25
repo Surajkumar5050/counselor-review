@@ -1,5 +1,6 @@
 // The buttons on each student's row and on their own page.
-import { LogContactButton } from "./saving/LogContactButton";
+import type { FormToOpen } from "@/lib/saving/forms";
+import { FormButton } from "./saving/FormButton";
 import { RowSaveButton } from "./saving/RowSaveButton";
 import type { RowSize } from "./StudentRow";
 
@@ -9,15 +10,15 @@ const shape = "h-[46px] rounded-full whitespace-nowrap";
 const heights = { large: "", medium: "lg:h-10", small: "lg:h-9 lg:text-[15px]" };
 
 // What to do next, like "Book session". Solid for urgent students, outlined for the rest.
-// Only "Log contact" works so far. The rest are switched off until the step that makes them work.
-export function ActionButton({ label, studentId, studentName, size }: Props & { label: string | null }) {
+// Switched off when there is no form for it yet.
+type ActionProps = Props & { label: string | null; form: FormToOpen | null };
+
+export function ActionButton({ label, form, studentId, studentName, size }: ActionProps) {
   const color =
     size === "large" ? "border-accent bg-accent text-white lg:text-[17px]" : "border-outline bg-white text-accent";
   const className = `flex-1 border-[1.5px] px-1.5 text-base font-semibold disabled:cursor-not-allowed lg:w-[166px] lg:flex-none ${shape} ${heights[size]} ${color}`;
 
-  if (label === "Log contact") {
-    return <LogContactButton studentId={studentId} studentName={studentName} className={className} />;
-  }
+  if (form) return <FormButton form={form} studentId={studentId} studentName={studentName} className={className} />;
   return (
     <button
       type="button"
