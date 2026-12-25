@@ -1,6 +1,7 @@
 // The lists on the student page: tasks, dates, and past sessions and contacts.
 import { daysUntil, easternDay, easternTime, shortDate } from "../dates";
 import { countDays, whenIs } from "../ranking/rules";
+import { updateDeadline, updateSession, type FormToOpen } from "../saving/forms";
 import type { Line, StudentDetails } from "./types";
 
 const veryCloseDays = 3;
@@ -14,40 +15,48 @@ export function taskLines({ tasks }: StudentDetails, today: Date) {
   return {
     late: open
       .filter(({ daysLeft }) => daysLeft < 0)
-      .map(({ task, daysLeft }) => makeLine(task.id, task.title, task.dueDate, `${countDays(-daysLeft)} late`, true)),
+      .map(({ task, daysLeft }) => openTaskLine(task, `${countDays(-daysLeft)} late`, true)),
     upcoming: open
       .filter(({ daysLeft }) => daysLeft >= 0)
-      .map(({ task, daysLeft }) => makeLine(task.id, task.title, task.dueDate, whenIs(daysLeft))),
+      .map(({ task, daysLeft }) => openTaskLine(task, whenIs(daysLeft))),
     finished: tasks
       .flatMap((task) => (task.completedAt ? [{ ...task, day: easternDay(task.completedAt) }] : []))
       .sort((a, b) => b.day.getTime() - a.day.getTime())
-      .map((task) => makeLine(task.id, task.title, task.day, "finished")),
+      .map((task) => makeLine(`task-${task.id}`, task.title, task.day, "finished")),
+  };
+}
+
+function openTaskLine({ id, title, dueDate }: StudentDetails["tasks"][number], when: string, isRed = false): Line {
+  return {
+    ...makeLine(`task-${id}`, title, dueDate, when, isRed),
+    form: { name: "Change date", id, title, date: dueDate },
   };
 }
 
 // Coming up also keeps deadlines that were missed and never sent, so they can't disappear.
-export function dateLines(student: StudentDetails, today: Date) {
+// The deadline the main button opens gets no second button here.
+export function dateLines(student: StudentDetails, today: Date, mainForm: FormToOpen | null) {
   const dates = student.keyDates.map((keyDate) => ({ ...keyDate, daysLeft: daysUntil(keyDate.date, today) }));
   const isComingUp = (date: (typeof dates)[number]) =>
     !date.completedAt && (date.daysLeft >= 0 || date.type === "deadline");
 
-  const openDates = dates.filter(isComingUp).map(({ id, title, date, daysLeft }) => ({
-    day: date,
-    startsAt: date,
-    line: makeLine(
-      `date ${id}`,
-      title,
-      date,
-      daysLeft < 0 ? `missed by ${countDays(-daysLeft)}` : whenIs(daysLeft),
-      daysLeft <= veryCloseDays,
-    ),
-  }));
+  const isInMainForm = (id: number) => mainForm?.name === "Update deadline" && mainForm.id === id;
+
+  const openDates = dates.filter(isComingUp).map((keyDate) => {
+    const { id, type, title, date, daysLeft } = keyDate;
+    const when = daysLeft < 0 ? `missed by ${countDays(-daysLeft)}` : whenIs(daysLeft);
+    const line = makeLine(`date-${id}`, title, date, when, daysLeft <= veryCloseDays);
+    const form = type === "deadline" && !isInMainForm(id) ? updateDeadline(keyDate) : undefined;
+    return { day: date, startsAt: date, line: { ...line, form } };
+  });
   const sessions = student.sessions
     .filter((session) => isUpcomingSession(session, today))
-    .map(({ id, startsAt, notes }) => {
+    .map((session) => {
+      const { id, startsAt, notes } = session;
       const day = easternDay(startsAt);
       const what = `Session, ${easternTime(startsAt)}`;
-      return { day, startsAt, line: makeLine(`session ${id}`, what, day, whenIs(daysUntil(day, today)), false, notes) };
+      const line = makeLine(`session-${id}`, what, day, whenIs(daysUntil(day, today)), false, notes);
+      return { day, startsAt, line: { ...line, form: updateSession(session, student, today) } };
     });
 
   return {
@@ -59,7 +68,7 @@ export function dateLines(student: StudentDetails, today: Date) {
       .map(({ id, type, title, date, completedAt }) => {
         const isSubmitted = type === "deadline" && completedAt;
         const day = isSubmitted ? easternDay(completedAt) : date;
-        return { day, line: makeLine(id, title, day, isSubmitted ? "submitted" : howLongAgo(day, today)) };
+        return { day, line: makeLine(`date-${id}`, title, day, isSubmitted ? "submitted" : howLongAgo(day, today)) };
       })
       .sort((a, b) => b.day.getTime() - a.day.getTime())
       .map(({ line }) => line),
@@ -70,22 +79,27 @@ export function dateLines(student: StudentDetails, today: Date) {
 export function historyLines(student: StudentDetails, today: Date): Line[] {
   const sessions = student.sessions
     .filter((session) => !isUpcomingSession(session, today))
-    .map(({ id, startsAt, status, notes }) => ({
-      key: `session ${id}`,
-      what: sessionNames[status],
-      day: easternDay(startsAt),
-      note: notes,
+    .map((session) => ({
+      key: `session-${session.id}`,
+      what: sessionNames[session.status],
+      day: easternDay(session.startsAt),
+      note: session.notes,
+      form: session.status === "booked" ? updateSession(session, student, today) : undefined,
     }));
   const contacts = student.contacts.map(({ id, type, contactedOn, note }) => ({
-    key: `contact ${id}`,
+    key: `contact-${id}`,
     what: contactNames[type],
     day: contactedOn,
     note,
+    form: undefined,
   }));
 
   return [...sessions, ...contacts]
     .sort((a, b) => b.day.getTime() - a.day.getTime())
-    .map(({ key, what, day, note }) => makeLine(key, what, day, howLongAgo(day, today), false, note));
+    .map(({ key, what, day, note, form }) => ({
+      ...makeLine(key, what, day, howLongAgo(day, today), false, note),
+      form,
+    }));
 }
 
 const sessionNames = {
@@ -108,13 +122,6 @@ function howLongAgo(day: Date, today: Date) {
   return daysAgo === 1 ? "yesterday" : `${countDays(daysAgo)} ago`;
 }
 
-function makeLine(
-  key: string | number,
-  what: string,
-  day: Date,
-  when: string,
-  isRed = false,
-  note: string | null = null,
-): Line {
-  return { key: String(key), what, day: shortDate(day), when, isRed, note };
+function makeLine(key: string, what: string, day: Date, when: string, isRed = false, note: string | null = null): Line {
+  return { key, what, day: shortDate(day), when, isRed, note };
 }

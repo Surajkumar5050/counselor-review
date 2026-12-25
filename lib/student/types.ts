@@ -1,6 +1,7 @@
 // One student with everything their page needs, and the shapes the page shows.
 import type { StudentToRank } from "../ranking/types";
 import type { StudentToReview } from "../review/buildReview";
+import type { FormToOpen } from "../saving/forms";
 
 export type StudentDetails = Omit<StudentToReview, "tasks" | "sessions" | "contacts"> & {
   tasks: (StudentToRank["tasks"][number] & { id: number })[];
@@ -31,6 +32,7 @@ export type Line = {
   when: string; // "tomorrow"
   isRed: boolean; // Late, missed or very close.
   note: string | null;
+  form?: FormToOpen; // Set when this line can be changed.
 };
 
 // One labeled fact. No values means it was never recorded.

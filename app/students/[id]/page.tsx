@@ -22,6 +22,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
   const { id } = await params;
   const page = await loadStudent(id);
   if (!page) notFound();
+  const student = { studentId: page.review.id, studentName: page.review.name };
 
   return (
     <>
@@ -31,11 +32,10 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
       {/* The order here is the phone's order. On a wide screen the side part sits beside the other two. */}
       <div className="grid gap-3 lg:grid-cols-[1fr_360px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-4">
         <div className={column}>
-          <TaskSection tasks={page.tasks} />
-          <DateSection dates={page.dates} />
+          <TaskSection {...student} tasks={page.tasks} />
+          <DateSection {...student} dates={page.dates} bookSession={page.bookSession} />
           <HistorySection
-            studentId={page.review.id}
-            studentName={page.review.name}
+            {...student}
             history={page.history}
             hasLogButton={page.review.reason.button !== "Log contact"}
           />

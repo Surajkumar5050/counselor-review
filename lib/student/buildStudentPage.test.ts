@@ -188,3 +188,38 @@ test("a gap year before graduation shows both values together", () => {
   });
   expect(field(profile, "Status")).toBeUndefined();
 });
+
+const formNames = (lines: Line[]) => lines.map((line) => line.form?.name ?? null);
+
+test("open tasks can be changed, finished ones can't", () => {
+  const { tasks } = page({ tasks: [task("Late", -12), task("Later", 9), task("Done", -3, -2)] });
+  expect(tasks.late[0].form).toMatchObject({ name: "Change date", title: "Late", date: day(-12) });
+  expect(formNames([...tasks.upcoming, ...tasks.finished])).toEqual(["Change date", null]);
+});
+
+test("booked sessions and other open deadlines can be updated, exams and past dates can't", () => {
+  const { dates, history } = page({
+    keyDates: [
+      keyDate(make.deadline("Main one", 1)),
+      keyDate(make.deadline("Other one", 20)),
+      keyDate(make.mcat(45)),
+      keyDate(make.deadline("Sent", 5), -2),
+    ],
+    sessions: [
+      session(make.booked(3), "booked"),
+      session(make.booked(-2), "booked", "draft 2"),
+      session(make.held(-9), "held"),
+    ],
+    contacts: [contact("call", -20)],
+  });
+  // The main button at the top already opens the first deadline, so its line has no second button.
+  expect(formNames(dates.comingUp)).toEqual([null, "Update session", "Update deadline", null]);
+  expect(formNames(dates.past)).toEqual([null]);
+  expect(formNames(history)).toEqual(["Update session", null, null]);
+  expect(history[0].form).toMatchObject({ notes: "draft 2" });
+});
+
+test("a session can be booked from the page, unless the main button already does that", () => {
+  expect(page().bookSession).toEqual({ name: "Book session", needPrep: [] });
+  expect(page({ keyDates: [keyDate(make.interview("OHSU interview", 1))] }).bookSession).toBeNull();
+});
