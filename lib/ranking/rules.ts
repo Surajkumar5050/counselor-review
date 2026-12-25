@@ -16,8 +16,11 @@ export function deadlineReasons(student: StudentToRank, today: Date): Reason[] {
       return {
         rule: 1,
         text: isMissed ? `${title} ${timeWords}` : `${title} due ${timeWords}`,
+        stillOpen: isMissed ? `${title} is still missed` : `${title} is still due ${timeWords}`,
         timeWords,
-        nextAction: isMissed ? "Check if it was sent, then mark it submitted" : "Check it's ready, then mark it submitted",
+        nextAction: isMissed
+          ? "Check if it was sent, then mark it submitted"
+          : "Check it's ready, then mark it submitted",
         button: "Update deadline",
         daysLeft,
         keyDateId: id,
@@ -29,7 +32,10 @@ export function deadlineReasons(student: StudentToRank, today: Date): Reason[] {
 export function urgentPrepReasons(student: StudentToRank, today: Date): Reason[] {
   return eventsWithoutPrep(student, today)
     .filter(({ daysLeft }) => daysLeft <= limits.urgentPrepDays)
-    .map(({ title, daysLeft }) => prepReason(1, title, daysLeft));
+    .map(({ title, daysLeft }) => ({
+      ...prepReason(1, title, daysLeft),
+      stillOpen: `${title} still has no prep session`,
+    }));
 }
 
 // Rule 2: the student owes the counselor something and it's late.
@@ -76,7 +82,8 @@ export function noContactReasons(student: StudentToRank, today: Date): Reason[] 
 // Rule 5: something the ranking depends on is missing.
 export function missingInfoReasons(student: StudentToRank, today: Date): Reason[] {
   const reasons: Reason[] = [];
-  if (!student.entryYear) reasons.push(infoReason("Application cycle missing", "Ask when they plan to apply", "Add cycle"));
+  if (!student.entryYear)
+    reasons.push(infoReason("Application cycle missing", "Ask when they plan to apply", "Add cycle"));
   if (!student.targetDegree) {
     reasons.push(infoReason("Target degree missing", "Ask if they want MD, DO or MD/PhD", "Add degree"));
   }

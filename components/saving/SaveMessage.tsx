@@ -1,7 +1,7 @@
 "use client";
 // One message with Undo. It sits in the page's top strip, where it never covers a button:
 // in the empty space on a wide screen, and on a phone BackLink moves down to make room.
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 import { undoChange } from "@/app/actions";
 import { focusFirst, isFocusIn } from "@/lib/focus";
 import type { Message } from "./SaveMessages";
@@ -21,6 +21,11 @@ export function SaveMessage({ message, onClose }: { message: Message; onClose: (
     onClose();
     if (hadFocus) focusFirst(returnTo);
   }
+
+  // BackLink makes this much room on a phone, so a long message never covers it.
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--message-height", `${box.current?.offsetHeight ?? 0}px`);
+  }, []);
 
   // Take the keyboard here, unless the counselor has already moved on to something else.
   useEffect(() => {

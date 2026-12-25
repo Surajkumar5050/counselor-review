@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import { booked, contact, day, deadline, held, interview, makeStudent, mcat, task, today } from "../ranking/testHelpers";
 import type { StudentToRank } from "../ranking/types";
-import { buildReview, reasonsToSave, type StudentToReview } from "./buildReview";
+import { buildReview, reasonsToSave, stillUrgent, type StudentToReview } from "./buildReview";
 
 let nextId = 1;
 
@@ -117,6 +117,28 @@ test("a deadline that was close and is now missed counts as new", () => {
     today,
   );
   expect(names(review.urgent)).toEqual(["Maya"]);
+});
+
+test("a reviewed student with an urgent problem comes first in Reviewed, until it's fixed", () => {
+  const reviewed = { lastReviewedAt: thisMonday, reasonsAtReview: ["Burrell secondary", "Essay"] };
+  const missed = deadline("Burrell secondary", -1);
+  const devon = student("Devon", { tasks: [task("Essay", -5)], ...reviewed });
+  const before = buildReview([devon, student("Maya", { keyDates: [missed], ...reviewed })], today);
+  expect(names(before.reviewed)).toEqual(["Maya", "Devon"]);
+  expect(before.reviewed.map((row) => row.rule === 1)).toEqual([true, false]);
+  expect(before.reviewed[0].form?.name).toBe("Update deadline");
+
+  const fixed = student("Maya", { keyDates: [{ ...missed, completedAt: today }], ...reviewed });
+  expect(buildReview([devon, fixed], today).reviewed.filter((row) => row.rule === 1)).toEqual([]);
+});
+
+test("the message after a review names what is still urgent, and nothing else", () => {
+  const still = (changes: Partial<StudentToReview>) => stillUrgent(student("Test", changes), today);
+  expect(still({ keyDates: [deadline("Burrell secondary", -1)] })).toBe("Burrell secondary is still missed");
+  expect(still({ keyDates: [deadline("Mercer secondary", 4)] })).toBe("Mercer secondary is still due in 4 days");
+  expect(still({ keyDates: [interview("OHSU interview", 1)] })).toBe("OHSU interview still has no prep session");
+  expect(still({ tasks: [task("Essay", -12)] })).toBeNull();
+  expect(still({})).toBeNull();
 });
 
 test("a reviewed student who is now on track stays in Reviewed", () => {

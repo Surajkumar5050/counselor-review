@@ -14,6 +14,7 @@ import { loadReview } from "@/lib/review/loadReview";
 export default async function WeeklyReviewPage() {
   await connection(); // Load on every visit, not once at build time.
   const review = await loadReview();
+  const stillUrgent = review.reviewed.filter((row) => row.rule === 1).length;
 
   return (
     <>
@@ -24,7 +25,7 @@ export default async function WeeklyReviewPage() {
         <FindStudent students={review.toFind} />
       </div>
       <WeekStrip days={review.days} />
-      {review.needYou === 0 && <NobodyNeedsYou />}
+      {review.needYou === 0 && <NobodyNeedsYou stillUrgent={stillUrgent} />}
       <StudentSection title="Urgent" rows={review.urgent} size="large" />
       <StudentSection title="This week" rows={review.thisWeek} size="medium" />
       <StudentSection title="Check their info" rows={review.checkInfo} size="small" />

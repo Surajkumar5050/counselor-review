@@ -41,7 +41,7 @@ export function buildReview(students: StudentToReview[], today: Date) {
     thisWeek: waiting.filter((row) => row.rule >= 2 && row.rule <= 4),
     checkInfo: waiting.filter((row) => row.rule === 5),
     onTrack: waiting.filter((row) => row.rule === 6),
-    reviewed: rows.filter((row) => row.isReviewed),
+    reviewed: rows.filter((row) => row.isReviewed), // In ranking order too, so the ones still urgent come first.
   };
 }
 
@@ -55,6 +55,12 @@ export function reviewStudent(student: StudentToReview, today: Date): ReviewRow 
 export function reasonsToSave(student: StudentToReview, today: Date) {
   const [{ mainReason, otherReasons }] = rankStudents([student], today);
   return [mainReason, ...otherReasons].filter((reason) => !isOnTrack(reason)).map(reasonName);
+}
+
+// What is still urgent if this student is marked reviewed now, like "Burrell secondary is still missed". Or null.
+export function stillUrgent(student: StudentToReview, today: Date) {
+  const [{ mainReason }] = rankStudents([student], today);
+  return mainReason.stillOpen ?? null;
 }
 
 function toRow({ student, mainReason, otherReasons }: RankedStudent<StudentToReview>, today: Date): ReviewRow {
