@@ -123,7 +123,7 @@ suggestions aren't turned on, and everything else works.
 - [x] 6. Log contact and Reviewed, with history
 - [x] 7. Undo
 - [x] 8. Other actions: tasks, dates, sessions, fix info
-- [ ] 9. Suggest tasks from session notes, using AI. The counselor approves or edits every suggestion before it saves. The ranking stays rule based.
+- [x] 9. Suggest tasks from session notes, using AI. The counselor approves or edits every suggestion before it saves. The ranking stays rule based.
 - [ ] 10. Demo reset, limits and safe error logs
 - [ ] 11. Phone and keyboard pass
 - [ ] 12. Playwright test of the main flow
