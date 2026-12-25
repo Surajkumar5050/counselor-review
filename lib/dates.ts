@@ -28,6 +28,11 @@ export function shortDate(day: Date) {
   return formatDay(day, { month: "short", day: "numeric" });
 }
 
+// For example "Feb 7, 2027".
+export function dateWithYear(day: Date) {
+  return formatDay(day, { month: "short", day: "numeric", year: "numeric" });
+}
+
 // For example "February 7".
 export function longDate(day: Date) {
   return formatDay(day, { month: "long", day: "numeric" });

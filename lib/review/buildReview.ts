@@ -43,6 +43,12 @@ export function buildReview(students: StudentToReview[], today: Date) {
   };
 }
 
+// The same reasons for one student, for their own page.
+export function reviewStudent(student: StudentToReview, today: Date): ReviewRow {
+  const [ranked] = rankStudents([student], today);
+  return toRow(ranked, today);
+}
+
 function toRow({ student, mainReason, otherReasons }: RankedStudent<StudentToReview>, today: Date): ReviewRow {
   const reasons = [mainReason, ...otherReasons];
   const reviewedOn = reviewDayThisWeek(student, today);

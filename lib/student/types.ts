@@ -1,0 +1,42 @@
+// One student with everything their page needs, and the shapes the page shows.
+import type { StudentToRank } from "../ranking/types";
+import type { StudentToReview } from "../review/buildReview";
+
+export type StudentDetails = Omit<StudentToReview, "keyDates" | "tasks" | "sessions" | "contacts"> & {
+  keyDates: (StudentToRank["keyDates"][number] & { id: number })[];
+  tasks: (StudentToRank["tasks"][number] & { id: number })[];
+  sessions: (StudentToRank["sessions"][number] & { id: number; notes: string | null })[];
+  contacts: { id: number; type: "call" | "email" | "text"; contactedOn: Date; note: string | null }[];
+  pronouns: string | null;
+  homeState: string | null;
+  school: string | null;
+  degree: string | null;
+  gpa: number | null;
+  clinicalHours: number | null;
+  researchHours: number | null;
+  volunteerHours: number | null;
+  experienceNotes: string | null;
+  isReapplicant: boolean;
+  specialties: string | null;
+  targetSchools: string | null;
+  goals: string | null;
+  values: string | null;
+  helpWanted: string | null;
+};
+
+// One line in a list: a task, a date, a session or a contact.
+export type Line = {
+  key: string;
+  what: string; // "OHSU interview"
+  day: string; // "Dec 26"
+  when: string; // "tomorrow"
+  isRed: boolean; // Late, missed or very close.
+  note: string | null;
+};
+
+// One labeled fact. No values means it was never recorded.
+export type Field = {
+  label: string;
+  values: string[];
+  conflict?: string; // Set when the values can't all be right. Says what doesn't match.
+};

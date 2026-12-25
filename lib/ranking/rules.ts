@@ -98,8 +98,8 @@ export function missingInfoReasons(student: StudentToRank, today: Date): Reason[
 export function conflictingInfoReasons(student: StudentToRank, today: Date): Reason[] {
   const reasons: Reason[] = [];
 
-  const mcats = upcomingMcats(student, today);
-  if (mcats.length > 1) {
+  const mcats = conflictingMcats(student, today);
+  if (mcats.length > 0) {
     const dates = mcats.map((mcat) => shortDate(mcat.date)).join(" and ");
     reasons.push({
       ...infoReason(`More than one MCAT date, ${dates}`, "Ask which MCAT date is right", "Fix MCAT date"),
@@ -107,12 +107,22 @@ export function conflictingInfoReasons(student: StudentToRank, today: Date): Rea
     });
   }
 
-  const { currentStatus, graduationDate } = student;
-  if (currentStatus === "gap_year" && graduationDate && daysUntil(graduationDate, today) > 0) {
-    const text = `Marked as gap year, but graduates ${shortDate(graduationDate)}`;
+  if (student.graduationDate && isGapYearTooEarly(student, today)) {
+    const text = `Marked as gap year, but graduates ${shortDate(student.graduationDate)}`;
     reasons.push(infoReason(text, "Ask if they have graduated yet", "Fix status"));
   }
   return reasons;
+}
+
+// Two or more upcoming MCAT dates, when only one can be right. Empty if there is no conflict.
+export function conflictingMcats(student: StudentToRank, today: Date) {
+  const mcats = upcomingMcats(student, today);
+  return mcats.length > 1 ? mcats : [];
+}
+
+// Marked as gap year, but they haven't graduated yet.
+export function isGapYearTooEarly({ currentStatus, graduationDate }: StudentToRank, today: Date) {
+  return currentStatus === "gap_year" && graduationDate !== null && daysUntil(graduationDate, today) > 0;
 }
 
 // How long since a held session or a logged call, email or text.
@@ -148,7 +158,7 @@ export function whenIs(daysLeft: number) {
   return `in ${countDays(daysLeft)}`;
 }
 
-function countDays(days: number) {
+export function countDays(days: number) {
   return days === 1 ? "1 day" : `${days} days`;
 }
 
