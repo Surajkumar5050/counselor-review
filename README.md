@@ -55,8 +55,8 @@ name. The day limits are all in `lib/ranking/limits.ts`.
 ## The review page
 
 `app/page.tsx` shows the page. `lib/review` loads the students, ranks them and
-sorts them into sections, and `components` draws each part. Log contact and Mark
-reviewed work. The other action buttons are switched off until step 8 below.
+sorts them into sections, and `components` draws each part. Every action
+button opens a short form, and Mark reviewed saves in one click.
 
 Mark reviewed saves the reasons the student had at that moment. If a new reason
 comes up in the same week, they return to the list. Every review starts fresh on
@@ -70,13 +70,21 @@ the same ranking code as the review page.
 
 ## Saving and undo
 
-The buttons call `app/actions.ts`, which checks the input with zod and then calls
-`lib/saving/save.ts`.
+Every form goes the same way:
+
+1. `lib/saving/checkForm.ts` checks what the browser sent, with zod.
+2. `lib/saving/planEdit.ts` decides what changes, or why it can't. It has no
+   database code, so the tests rank its result with the real ranking rules.
+3. `lib/saving/save.ts` saves it. `records.ts` knows how to read and change each
+   table, and undo uses it too.
 
 - Each change saves together with its line in the `changes` table, or not at all.
 - Each form has its own id, so sending it twice saves it once.
-- Nothing is deleted. Undo marks a contact as removed, or puts the last review
-  back, and adds its own line to the history.
+- Nothing is deleted. Undo puts the old values back, or hides something that was
+  added, and adds its own line to the history.
+- Fixing an MCAT date hides the wrong one. All of a student's MCAT dates count as
+  one change, so one undo brings them back.
+- Session times are typed in US Eastern and saved as the exact moment.
 - If the record was changed again later, undo leaves it alone and says so.
 - When saving fails, the log says what failed, with no names or notes.
 
@@ -89,7 +97,7 @@ The buttons call `app/actions.ts`, which checks the input with zod and then call
 - [x] 5. Student page
 - [x] 6. Log contact and Reviewed, with history
 - [x] 7. Undo
-- [ ] 8. Other actions: tasks, dates, sessions, fix info
+- [x] 8. Other actions: tasks, dates, sessions, fix info
 - [ ] 9. Suggest tasks from session notes, using AI. The counselor approves or edits every suggestion before it saves. The ranking stays rule based.
 - [ ] 10. Demo reset, limits and safe error logs
 - [ ] 11. Phone and keyboard pass
