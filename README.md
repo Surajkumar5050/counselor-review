@@ -57,9 +57,9 @@ into one line.
 ## On a phone
 
 The list becomes one student after another, with buttons big enough for a thumb. Maya,
-Ana and Marcus come first, so you see the urgent ones before you scroll. Forms slide up
-from the bottom. On a student's page the profile, goals and their own words stay closed
-until you tap them, so it isn't a long scroll.
+Ana and Marcus still come first. Forms slide up from the bottom. On a student's page the
+profile, goals and their own words stay closed until you tap them, so it isn't a long
+scroll.
 
 ## What I left out
 
