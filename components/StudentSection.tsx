@@ -11,7 +11,9 @@ export function StudentSection({ title, rows, size }: Props) {
 
   return (
     <section aria-label={title} className="overflow-hidden rounded-[18px] bg-white">
-      <h2 className={`px-4 pt-3 font-heading font-bold tracking-tight lg:px-[26px] lg:pt-4 lg:pb-1.5 ${titleSizes[size]}`}>
+      <h2
+        className={`px-4 pt-3 font-heading font-bold tracking-tight lg:px-[26px] lg:pt-4 lg:pb-1.5 ${titleSizes[size]}`}
+      >
         {title}
       </h2>
       <ol>

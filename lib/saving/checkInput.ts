@@ -1,9 +1,7 @@
 // Checks everything the browser sends before anything is saved.
 import { z } from "zod";
 import { easternDay } from "../dates";
-
-export const contactTypes = ["call", "email", "text"] as const;
-export const longestNote = 1000;
+import { contactTypes, longestNote } from "./contactRules";
 
 const idRule = z.int().positive().max(2_147_483_647); // The biggest number an id column can hold.
 const oneYear = 366 * 24 * 60 * 60 * 1000;

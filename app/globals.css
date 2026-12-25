@@ -59,8 +59,27 @@ html {
   }
 }
 
+/* A small window in the middle on a wide screen. On a phone it slides up from the bottom. */
+.sheet {
+  animation: slide-up 0.25s ease;
+}
+.sheet::backdrop {
+  background: rgb(20 38 31 / 0.45);
+}
+@keyframes slide-up {
+  from {
+    translate: 0 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .sheet {
+    animation: slide-down 0.2s ease;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .student-row,
+  .sheet,
   .slide-down {
     transition: none;
     animation: none;

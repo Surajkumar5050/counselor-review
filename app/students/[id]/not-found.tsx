@@ -6,7 +6,10 @@ export default function StudentNotFound() {
   return (
     <>
       <BackLink />
-      <Message title="We couldn't find that student." text="The link may be old or have a typo. Pick them from the weekly review." />
+      <Message
+        title="We couldn't find that student."
+        text="The link may be old or have a typo. Pick them from the weekly review."
+      />
     </>
   );
 }

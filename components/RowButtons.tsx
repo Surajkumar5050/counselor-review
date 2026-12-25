@@ -1,4 +1,5 @@
 // The buttons on each student's row and on their own page.
+import { LogContactButton } from "./saving/LogContactButton";
 import { RowSaveButton } from "./saving/RowSaveButton";
 import type { RowSize } from "./StudentRow";
 
@@ -8,17 +9,22 @@ const shape = "h-[46px] rounded-full whitespace-nowrap";
 const heights = { large: "", medium: "lg:h-10", small: "lg:h-9 lg:text-[15px]" };
 
 // What to do next, like "Book session". Solid for urgent students, outlined for the rest.
-// Switched off until the step that makes it work.
-export function ActionButton({ label, studentName, size }: Omit<Props, "studentId"> & { label: string | null }) {
+// Only "Log contact" works so far. The rest are switched off until the step that makes them work.
+export function ActionButton({ label, studentId, studentName, size }: Props & { label: string | null }) {
   const color =
     size === "large" ? "border-accent bg-accent text-white lg:text-[17px]" : "border-outline bg-white text-accent";
+  const className = `flex-1 border-[1.5px] px-1.5 text-base font-semibold disabled:cursor-not-allowed lg:w-[166px] lg:flex-none ${shape} ${heights[size]} ${color}`;
+
+  if (label === "Log contact") {
+    return <LogContactButton studentId={studentId} studentName={studentName} className={className} />;
+  }
   return (
     <button
       type="button"
       disabled
       aria-label={`${label} for ${studentName}`}
       title="Not ready yet"
-      className={`flex-1 border-[1.5px] px-1.5 text-base font-semibold disabled:cursor-not-allowed lg:w-[166px] lg:flex-none ${shape} ${heights[size]} ${color}`}
+      className={className}
     >
       {label}
     </button>

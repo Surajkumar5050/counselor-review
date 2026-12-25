@@ -23,9 +23,15 @@ test("a record that was changed again is left alone", () => {
 test("a review followed by a newer review is left alone", () => {
   const reviewed = { lastReviewedAt: "2026-12-21T15:00:00.000Z", reasonsAtReview: ["Essay"] };
   const review = { after: reviewed, undoesId: null, isUndone: false };
-  expect(whyNotUndo(review, { lastReviewedAt: new Date("2026-12-21T15:00:00Z"), reasonsAtReview: ["Essay"] })).toBeNull();
-  expect(whyNotUndo(review, { lastReviewedAt: new Date("2026-12-23T15:00:00Z"), reasonsAtReview: ["Essay"] })).toBe(changedAgain);
-  expect(whyNotUndo(review, { lastReviewedAt: new Date("2026-12-21T15:00:00Z"), reasonsAtReview: [] })).toBe(changedAgain);
+  expect(
+    whyNotUndo(review, { lastReviewedAt: new Date("2026-12-21T15:00:00Z"), reasonsAtReview: ["Essay"] }),
+  ).toBeNull();
+  expect(whyNotUndo(review, { lastReviewedAt: new Date("2026-12-23T15:00:00Z"), reasonsAtReview: ["Essay"] })).toBe(
+    changedAgain,
+  );
+  expect(whyNotUndo(review, { lastReviewedAt: new Date("2026-12-21T15:00:00Z"), reasonsAtReview: [] })).toBe(
+    changedAgain,
+  );
 });
 
 test("nothing is undone twice, and an undo can't be undone", () => {
