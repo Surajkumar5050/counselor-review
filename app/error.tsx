@@ -1,5 +1,6 @@
 "use client";
 // Shown when the page can't load, for example if the database is down. No technical details here.
+import { TryAgainButton } from "@/components/TryAgainButton";
 
 export default function ErrorMessage({ retry }: { retry: () => void }) {
   return (
@@ -12,13 +13,7 @@ export default function ErrorMessage({ retry }: { retry: () => void }) {
           We couldn&apos;t load your students.
         </h2>
         <p className="mt-1 text-quiet">Nothing is lost. Wait a moment, then try again.</p>
-        <button
-          type="button"
-          onClick={() => retry()}
-          className="mt-4 h-[46px] cursor-pointer rounded-full bg-accent px-6 font-semibold text-white"
-        >
-          Try again
-        </button>
+        <TryAgainButton onClick={() => retry()} />
       </section>
     </>
   );
