@@ -179,6 +179,7 @@ test("a record that isn't this student's, or was already dealt with, is left alo
   expect(plan(done, { action: "fix MCAT date", keep: "999999" })).toBe(gone);
   expect(plan(done, { action: "add MCAT date", date: onDay(90) })).toBe(gone);
   expect(plan(done, { action: "cancel session", recordId: done.sessions[0].id })).toBe(gone);
+  expect(plan(student({ mcatScore: 511 }), { action: "add MCAT score", score: "500" })).toBe(gone);
 });
 
 test("saving the date it already has changes nothing", () => {

@@ -88,6 +88,7 @@ export function planEdit(input: FormInput, student: StudentRecords, now: Date): 
       return setMcatDates(input.studentId, [{ date: input.date }]);
 
     case "add MCAT score":
+      if (student.mcatScore !== null) return changedElsewhere;
       return change("students", input.studentId, { mcatScore: input.score });
 
     case "fix status": {
