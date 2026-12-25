@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { announceId } from "@/components/announceId";
 import { SaveMessages } from "@/components/saving/SaveMessages";
 import "./globals.css";
 
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
         </SaveMessages>
+        <p id={announceId} role="status" className="sr-only" />
       </body>
     </html>
   );

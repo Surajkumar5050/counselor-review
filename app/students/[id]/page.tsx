@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { Announce } from "@/components/Announce";
 import { BackLink } from "@/components/student/BackLink";
 import { ChangeHistory } from "@/components/student/ChangeHistory";
 import { DateSection } from "@/components/student/DateSection";
@@ -34,6 +35,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
 
   return (
     <>
+      <Announce text={`${page.review.name} is ready`} />
       <BackLink studentId={page.review.id} />
       <StudentHeader page={page} />
       <WhyTheyNeedYou review={page.review} />

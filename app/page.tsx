@@ -1,5 +1,6 @@
 // The weekly review: who needs you first, why, and what to do next.
 import { connection } from "next/server";
+import { Announce } from "@/components/Announce";
 import { FindStudent } from "@/components/FindStudent";
 import { NobodyNeedsYou } from "@/components/NobodyNeedsYou";
 import { OnTrackList } from "@/components/OnTrackList";
@@ -17,6 +18,7 @@ export default async function WeeklyReviewPage() {
 
   return (
     <>
+      <Announce text="Your students are ready" />
       <ReviewHeader reviewed={review.reviewed.length} total={review.total} />
       <div className="relative flex items-center justify-between gap-3">
         <p className="text-[15px] text-quiet">Week of {review.weekOf}</p>
