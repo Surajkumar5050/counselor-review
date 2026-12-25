@@ -35,11 +35,18 @@ async function answerSessionNote() {
 
 test("only the note that was answered before counts as saved", async () => {
   const findSavedKeys = await answerSessionNote();
-  expect(await savedNotes(student, findSavedKeys)).toEqual(["session-1"]);
+  const notes = await savedNotes(student, findSavedKeys);
+  expect(notes.map(({ line, isSaved }) => [line, isSaved])).toEqual([
+    ["session-1", true],
+    ["contact-1", false],
+  ]);
 });
 
-test("a new open task means asking again, so it no longer counts", async () => {
+test("a new open task means asking again: a new key, and no longer saved", async () => {
   const findSavedKeys = await answerSessionNote();
   const tasks = [...student.tasks, { title: "New task", completedAt: null }];
-  expect(await savedNotes({ ...student, tasks }, findSavedKeys)).toEqual([]);
+  const [before] = await savedNotes(student, findSavedKeys);
+  const [after] = await savedNotes({ ...student, tasks }, findSavedKeys);
+  expect(after.isSaved).toBe(false);
+  expect(after.key).not.toBe(before.key);
 });

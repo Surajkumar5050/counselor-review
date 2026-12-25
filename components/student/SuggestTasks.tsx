@@ -6,6 +6,7 @@ import { changeSmoothly } from "@/lib/changeSmoothly";
 import { focusFirst } from "@/lib/focus";
 import type { Suggestion } from "@/lib/suggestions/checkAnswer";
 import type { SuggestResult } from "@/lib/suggestions/suggestTasks";
+import type { Line } from "@/lib/student/types";
 import { PlaceholderCards } from "./PlaceholderCards";
 import { ReadingText } from "./ReadingText";
 import { SuggestedTask } from "./SuggestedTask";
@@ -14,26 +15,27 @@ type Props = {
   studentId: number;
   line: string; // Which note, like "session-12".
   about: string; // The same in words, for screen readers.
-  hasSavedAnswer: boolean;
+  answer: Line["answer"];
 };
 
 const longestWait = 30_000;
 
-export function SuggestTasks({ studentId, line, about, hasSavedAnswer }: Props) {
+export function SuggestTasks({ studentId, line, about, answer }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [isLooking, setIsLooking] = useState(false);
   const [message, setMessage] = useState("");
   const [tasks, setTasks] = useState<(Suggestion & { id: string })[]>([]);
   const [placeholders, setPlaceholders] = useState<"none" | "waiting" | "leaving">("none");
-  const [wasAnswered, setWasAnswered] = useState(false); // Here just now, so it's saved too.
+  const [answeredKey, setAnsweredKey] = useState<string>(); // Answered just now. A changed note or task list has a new key.
   const isOpen = tasks.length > 0;
+  const isSaved = answer !== undefined && (answer.isSaved || answer.key === answeredKey);
 
   async function look() {
     if (isLooking) return;
     changeSmoothly(box.current, () => {
       setIsLooking(true);
       setMessage("");
-      setPlaceholders(hasSavedAnswer || wasAnswered ? "none" : "waiting");
+      setPlaceholders(isSaved ? "none" : "waiting");
     });
     const result = await getSuggestions(studentId, line);
     changeSmoothly(box.current, () => show(result));
@@ -41,7 +43,7 @@ export function SuggestTasks({ studentId, line, about, hasSavedAnswer }: Props) 
 
   function show(result: SuggestResult) {
     setIsLooking(false);
-    setWasAnswered("tasks" in result);
+    setAnsweredKey("tasks" in result ? answer?.key : undefined);
     if ("tasks" in result && result.tasks.length > 0) {
       setPlaceholders("none");
       setTasks(result.tasks.map((task, index) => ({ ...task, id: `${line}-suggestion-${index + 1}` })));
@@ -91,10 +93,7 @@ export function SuggestTasks({ studentId, line, about, hasSavedAnswer }: Props) 
               studentId={studentId}
               returnTo={[line]}
               fadeDelay={index * 60}
-              onAdded={() => {
-                remove(task.id);
-                setWasAnswered(false); // A new open task means a new answer next time.
-              }}
+              onAdded={() => remove(task.id)}
               onIgnore={() => ignore(task.id)}
             />
           ))}

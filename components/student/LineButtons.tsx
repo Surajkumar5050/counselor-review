@@ -8,11 +8,7 @@ export const smallButton = "h-11 shrink-0 rounded-full px-3 font-semibold text-a
 
 type Props = { line: Line; studentId: number; studentName: string };
 
-export function LineButtons({
-  line: { key, form, what, day, note, hasSavedAnswer = false },
-  studentId,
-  studentName,
-}: Props) {
+export function LineButtons({ line: { key, form, what, day, note, answer }, studentId, studentName }: Props) {
   if (!form && !note) return null;
 
   const about = `${what}, ${day}`;
@@ -32,7 +28,7 @@ export function LineButtons({
           className={smallButton}
         />
       )}
-      {note && <SuggestTasks studentId={studentId} line={key} about={about} hasSavedAnswer={hasSavedAnswer} />}
+      {note && <SuggestTasks studentId={studentId} line={key} about={about} answer={answer} />}
     </div>
   );
 }

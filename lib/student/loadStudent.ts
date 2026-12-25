@@ -18,12 +18,15 @@ export async function loadStudent(id: string) {
     if (!student) return null;
 
     const page = buildStudentPage({ ...student, gpa: student.gpa && student.gpa.toNumber() }, easternDay(new Date()));
-    const saved = await savedNotes(student, findSavedKeys);
-    const markSaved = <L extends Line>(line: L) => ({ ...line, hasSavedAnswer: saved.includes(line.key) });
+    const answers = await savedNotes(student, findSavedKeys);
+    const addAnswer = <L extends Line>(line: L) => ({
+      ...line,
+      answer: answers.find((answer) => answer.line === line.key),
+    });
     return {
       ...page,
-      dates: { ...page.dates, comingUp: page.dates.comingUp.map(markSaved) },
-      history: page.history.map(markSaved),
+      dates: { ...page.dates, comingUp: page.dates.comingUp.map(addAnswer) },
+      history: page.history.map(addAnswer),
       changes: changeLines(changes),
     };
   } catch (error) {
