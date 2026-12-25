@@ -1,12 +1,10 @@
 "use client";
 // The window every form opens in. If saving fails it stays open, with everything still typed in.
-import { startTransition, useId, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { submitForm } from "@/app/actions";
+import { useId, useLayoutEffect, useRef } from "react";
 import type { FormToOpen } from "@/lib/saving/forms";
 import { FormFields } from "./FormFields";
 import { formTitle } from "./formTitle";
-import { useShowMessage } from "./SaveMessages";
-import { getResult } from "./useSave";
+import { useFormSave } from "./useFormSave";
 
 type Props = {
   form: FormToOpen;
@@ -18,37 +16,27 @@ type Props = {
 
 export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [formId, setFormId] = useState(() => crypto.randomUUID()); // The server saves each id only once.
-  const [problem, setProblem] = useState("");
-  const [isSaving, startSaving] = useTransition();
-  const showMessage = useShowMessage();
   const titleId = useId();
   const { title, detail } = formTitle(form, studentName);
-  const recordId = "id" in form ? form.id : undefined;
+  const {
+    isSaving,
+    problem,
+    form: formProps,
+  } = useFormSave({
+    studentId,
+    recordId: "id" in form ? form.id : undefined,
+    returnTo,
+    onSaved: onClose,
+    onProblem: () => {
+      if (!dialog.current?.open) dialog.current?.showModal(); // Pressing Escape twice closes it even while saving.
+    },
+  });
 
   useLayoutEffect(() => {
     const opened = dialog.current;
     opened?.showModal();
     return () => opened?.close(); // Also gives the keyboard back to the button that opened it.
   }, []);
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isSaving) return;
-    const typed = Object.fromEntries(new FormData(event.currentTarget));
-    setProblem("");
-    startSaving(async () => {
-      const result = await getResult(() => submitForm({ ...typed, studentId, recordId, formId }));
-      startTransition(() => {
-        if (!result.ok) {
-          if (!dialog.current?.open) dialog.current?.showModal(); // Pressing Escape twice closes it even while saving.
-          return setProblem(result.message);
-        }
-        onClose();
-        showMessage({ ...result, returnTo });
-      });
-    });
-  }
 
   return (
     <dialog
@@ -64,8 +52,7 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
         {title}
       </h2>
       {detail && <p className="text-quiet">{detail}</p>}
-      {/* A change makes it a new form, so a second try never keeps the older words. */}
-      <form onSubmit={submit} onChange={() => setFormId(crypto.randomUUID())} className="mt-4 flex flex-col gap-4">
+      <form {...formProps} className="mt-4 flex flex-col gap-4">
         <FormFields form={form} />
         <p role="alert" className="font-medium text-late empty:hidden">
           {problem}
