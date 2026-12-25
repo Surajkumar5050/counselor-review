@@ -9,7 +9,7 @@ All student records are fictional.
 
 ```bash
 npm install
-cp .env.example .env   # then fill in the two connection strings
+cp .env.example .env   # then fill in the two connection strings. The AI key is optional
 npx prisma generate
 npm run db:migrate     # create the tables
 npm run db:seed        # add 36 demo students
@@ -29,8 +29,9 @@ always fall in those months.
 ## Check it
 
 ```bash
-npm test          # ranking rules, what the pages show, undo and bad input
+npm test          # ranking rules, what the pages show, undo, bad input and AI answers
 npm run ranking   # print the ranked list from the database
+npm run suggestions   # ask the real AI about 8 notes and compare (needs the key)
 npm run lint
 npm run build
 ```
@@ -87,6 +88,30 @@ Every form goes the same way:
 - Session times are typed in US Eastern and saved as the exact moment.
 - If the record was changed again later, undo leaves it alone and says so.
 - When saving fails, the log says what failed, with no names or notes.
+
+## Suggested tasks
+
+Each session or contact with a note has a "Suggest tasks" button. It asks Claude
+Haiku 5.5 for up to 3 tasks. The counselor edits, adds or ignores each one. Add
+goes through the same form, history and undo as any other task. The AI never
+saves anything, and it has no part in the ranking.
+
+It needs `ANTHROPIC_API_KEY` in `.env` and on Vercel. Without it, the button says
+suggestions aren't turned on, and everything else works.
+
+- `lib/suggestions/prompt.ts` has the rules and what is sent: the note, its date,
+  today's date and the titles of open tasks. We add no name, school or score. The
+  note goes as it was written.
+- `checkAnswer.ts` checks every answer. A task is dropped if its quote isn't in
+  the note or it is already open. A due date is left empty unless the note has
+  the words for it.
+- `suggestTasks.ts` is the whole flow. The tests run it with a fake AI.
+- `store.ts` keeps answers, so the same note is not paid for twice. It also holds
+  the limits: 20 a day for one visitor and 200 a day for everyone. Visitors are
+  counted with a code that changes daily, never their address.
+- One call waits 15 seconds at most and is never repeated by itself.
+- It has its own route, `app/api/suggest-tasks`, because server actions wait for
+  each other and a slow answer would hold up saving.
 
 ## Build plan
 
