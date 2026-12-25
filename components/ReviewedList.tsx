@@ -1,6 +1,7 @@
 // Students already reviewed this week. They come back on Monday, or sooner if something new comes up.
 import type { ReviewRow } from "@/lib/review/buildReview";
 import { FoldingList, ListRow } from "./FoldingList";
+import { ReviewedCircle } from "./ReviewedCircle";
 import { RowSaveButton } from "./saving/RowSaveButton";
 import { StudentLink } from "./StudentLink";
 
@@ -13,9 +14,12 @@ export function ReviewedList({ rows }: { rows: ReviewRow[] }) {
       <ul className="gap-x-5 lg:columns-2">
         {rows.map((row) => (
           <ListRow key={row.id} studentId={row.id}>
-            <h3 className="font-semibold">
-              <StudentLink id={row.id} name={row.name} />
-            </h3>
+            <div className="flex items-center gap-2.5">
+              <ReviewedCircle isFilled />
+              <h3 className="font-semibold">
+                <StudentLink id={row.id} name={row.name} />
+              </h3>
+            </div>
             <RowSaveButton
               does="undo review"
               studentId={row.id}

@@ -41,14 +41,15 @@ html {
   scroll-padding-top: 100px;
 }
 
-/* A student's row. It slides out and closes up while a button inside it has data-leaving. */
+/* A student's row. It slides out and closes up while a button inside it has data-leaving.
+   It waits a moment first, so a circle is seen filling. */
 .student-row {
   display: grid;
   grid-template-rows: 1fr;
   transition:
-    grid-template-rows 0.3s ease 0.08s,
-    opacity 0.2s ease,
-    translate 0.3s ease;
+    grid-template-rows 0.3s ease 0.2s,
+    opacity 0.2s ease 0.12s,
+    translate 0.3s ease 0.12s;
 }
 .student-row:has([data-leaving]) {
   grid-template-rows: 0fr;
