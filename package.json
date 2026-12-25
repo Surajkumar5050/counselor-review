@@ -10,6 +10,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "test": "vitest run",
+    "test:db": "prisma dev --detach --name counselor-review-test",
+    "test:e2e": "npm run test:db && npm run build && playwright test",
     "ranking": "tsx scripts/show-ranking.ts",
     "suggestions": "tsx scripts/check-suggestions.ts"
   },
@@ -23,6 +25,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19",

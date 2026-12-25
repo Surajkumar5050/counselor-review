@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Prisma client, rebuilt by "prisma generate":
     "generated/**",
+    // What the browser test leaves behind:
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

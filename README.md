@@ -34,7 +34,14 @@ npm run ranking   # print the ranked list from the database
 npm run suggestions   # ask the real AI about 8 notes and compare (needs the key)
 npm run lint
 npm run build
+npm run test:e2e  # the main flow in a real browser, at desktop and phone size
 ```
+
+The browser test needs `npx playwright install chromium` once. It clears its
+database, so it has its own: `npm run test:db` starts a small Postgres on your
+computer, with no Docker (`npx prisma dev stop counselor-review-test` stops it).
+`playwright.config.ts` stops with an error if the address isn't on this computer, so
+it can't reach the live one. It has no AI key, so it never calls the AI.
 
 ## How the ranking works
 
