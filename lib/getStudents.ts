@@ -16,3 +16,12 @@ export function getStudentsToRank() {
 export function getStudent(id: number) {
   return db.student.findUnique({ where: { id }, include: theirRecords });
 }
+
+// Everything that was changed for one student, newest first.
+export function getChanges(studentId: number) {
+  return db.change.findMany({
+    where: { studentId },
+    include: { undoes: true, undoneBy: { select: { id: true } } },
+    orderBy: { id: "desc" },
+  });
+}

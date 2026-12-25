@@ -1,8 +1,9 @@
-// One student: why they need you, what's open, what was said, and who they are. View only.
+// One student: why they need you, what's open, what was said, who they are, and what was changed here.
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/student/BackLink";
+import { ChangeHistory } from "@/components/student/ChangeHistory";
 import { DateSection } from "@/components/student/DateSection";
 import { FieldList } from "@/components/student/FieldList";
 import { HistorySection } from "@/components/student/HistorySection";
@@ -46,6 +47,7 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
           <PhoneFold title="In their own words">
             <FieldList fields={page.ownWords} labels="above" />
           </PhoneFold>
+          <ChangeHistory studentId={page.review.id} changes={page.changes} />
         </div>
       </div>
     </>
