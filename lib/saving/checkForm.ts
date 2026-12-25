@@ -71,7 +71,7 @@ function formRules(today: Date) {
         date: graduationDay,
       }),
     ],
-    reload,
+    { error: ({ input }) => ((input as { action?: unknown } | null)?.action ? reload : rules.pickFirst) },
   );
 }
 

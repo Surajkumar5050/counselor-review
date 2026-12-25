@@ -111,6 +111,10 @@ test("only the statuses we know", () => {
   expect(message({ action: "fix status", status: "wizard", date: "2027-05-15" })).toBe("Choose a status.");
 });
 
+test("a save with no choice is refused, and says what to do", () => {
+  for (const action of [undefined, null, ""]) expect(message({ action })).toBe("Pick what happened first.");
+});
+
 test("an action we don't have, or a bad record id, is refused", () => {
   expect(message({ action: "delete student" })).toBe("Reload the page and try again.");
   expect(message({ action: "finish task", recordId: "9 OR 1=1" })).toBe("Reload the page and try again.");

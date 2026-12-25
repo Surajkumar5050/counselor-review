@@ -14,3 +14,6 @@ export function statusInWords(status: string) {
   const words = status.replace("_", " ");
   return words[0].toUpperCase() + words.slice(1);
 }
+
+// When a form is saved before anything was picked. The form and the server say the same.
+export const pickFirst = "Pick what happened first.";
