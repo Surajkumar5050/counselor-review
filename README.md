@@ -46,6 +46,8 @@ The rules are plain code in `lib/ranking`, with no AI and no scores.
 5. Important info missing or conflicting
 6. On track
 
+A session held in the last 7 days also counts as prep.
+
 The first rule that matches sets a student's position. The rest show as extra
 reasons. Ties go to the earliest date, then the longest without contact, then
 name. The day limits are all in `lib/ranking/limits.ts`.

@@ -73,3 +73,11 @@ test.each([
 ])("MCAT taken on day %i with no score: %s", (days, expected) => {
   expect(reasonsFor(makeStudent({ mcatScore: null, keyDates: [mcat(days)] }))).toEqual([expected]);
 });
+
+test.each([
+  [-7, "On track"],
+  [-8, "OHSU interview in 5 days, no prep session booked"],
+])("interview in 5 days with a session held on day %i: %s", (days, expected) => {
+  const student = makeStudent({ keyDates: [interview("OHSU interview", 5)], sessions: [held(days)] });
+  expect(reasonsFor(student)).toEqual([expected]);
+});

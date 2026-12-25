@@ -29,7 +29,7 @@ export function makeStudent(changes: Partial<StudentToRank> = {}): StudentToRank
     entryYear: 2028,
     keyDates: [],
     tasks: [],
-    sessions: [held(-5)],
+    sessions: [held(-10)], // Recent contact, but too long ago to count as prep.
     contacts: [],
     ...changes,
   };

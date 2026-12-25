@@ -132,6 +132,13 @@ export function bookedSessionDays(student: StudentToRank, today: Date) {
     .filter((daysLeft) => daysLeft >= 0);
 }
 
+// Days since each held session.
+function heldSessionDays(student: StudentToRank, today: Date) {
+  return student.sessions
+    .filter((session) => session.status === "held")
+    .map((session) => -daysUntil(easternDay(session.startsAt), today));
+}
+
 // "today", "tomorrow" or "in 5 days".
 export function whenIs(daysLeft: number) {
   if (daysLeft === 0) return "today";
@@ -143,8 +150,12 @@ function countDays(days: number) {
   return days === 1 ? "1 day" : `${days} days`;
 }
 
-// Upcoming interviews, plus the next MCAT, that have no session booked on an earlier day.
+// Upcoming interviews, plus the next MCAT, with no prep.
+// Prep is a session held in the last few days, or one booked on an earlier day than the event.
 function eventsWithoutPrep(student: StudentToRank, today: Date) {
+  const hadPrepRecently = heldSessionDays(student, today).some((daysAgo) => daysAgo <= limits.recentPrepDays);
+  if (hadPrepRecently) return [];
+
   const interviews = student.keyDates.filter((keyDate) => keyDate.type === "interview" && isUpcoming(keyDate, today));
   const nextMcat = upcomingMcats(student, today).slice(0, 1);
   const sessionDays = bookedSessionDays(student, today);

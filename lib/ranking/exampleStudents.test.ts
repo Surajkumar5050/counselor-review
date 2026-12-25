@@ -22,12 +22,12 @@ test("Ana's interview tomorrow comes before Ben's task that is 1 day late", () =
 });
 
 test("Priya: a session after the MCAT doesn't count as prep", () => {
-  const priya = makeStudent({ mcatScore: null, keyDates: [mcat(12)], sessions: [held(-6), booked(13)] });
+  const priya = makeStudent({ mcatScore: null, keyDates: [mcat(12)], sessions: [held(-19), booked(13)] });
   expect(reasonsFor(priya)).toEqual(["MCAT in 12 days, no prep session booked"]);
 });
 
 test("a session on the same day as the MCAT doesn't count as prep", () => {
-  const student = makeStudent({ keyDates: [mcat(12)], sessions: [held(-6), booked(12)] });
+  const student = makeStudent({ keyDates: [mcat(12)], sessions: [held(-19), booked(12)] });
   expect(reasonsFor(student)).toEqual(["MCAT in 12 days, no prep session booked"]);
 });
 
@@ -35,7 +35,7 @@ test("a session the evening before the MCAT counts as prep", () => {
   // 9 pm Eastern on day 11 is already day 12 in UTC.
   const eveningBefore = day(12);
   eveningBefore.setUTCHours(2);
-  const student = makeStudent({ keyDates: [mcat(12)], sessions: [held(-6), { startsAt: eveningBefore, status: "booked" }] });
+  const student = makeStudent({ keyDates: [mcat(12)], sessions: [held(-19), { startsAt: eveningBefore, status: "booked" }] });
   expect(reasonsFor(student)).toEqual(["On track"]);
 });
 
@@ -82,4 +82,9 @@ test("an on-track student shows what's coming up next", () => {
   const student = makeStudent({ tasks: [task("School list", 14)], keyDates: [interview("OHSU interview", 20)] });
   const [result] = rankStudents([student], today);
   expect(result.nextAction).toBe("Nothing needed now. Next up: School list in 14 days");
+});
+
+test("Hannah: a mock interview she just did counts as prep", () => {
+  const hannah = makeStudent({ keyDates: [interview("Wisconsin interview", 5)], sessions: [held(-1)] });
+  expect(reasonsFor(hannah)).toEqual(["On track"]);
 });
