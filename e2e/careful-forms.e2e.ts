@@ -73,3 +73,19 @@ test("a past session needs held or missed, and the MCAT date needs the right one
   await save(page).click();
   await expect(page.getByText("Missed session", { exact: true })).toBeVisible();
 });
+
+test("a contact needs call, email or text, and undo takes it back", async ({ page }) => {
+  await page.goto("/");
+  const caleb = row(page, "Caleb Nguyen");
+  await caleb.getByRole("button", { name: "Log contact" }).click();
+  const form = page.getByRole("dialog", { name: "Log contact with Caleb Nguyen" });
+  await expect(form.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expectSaveToWait(page, "Pick what happened first.");
+
+  await form.getByText("Email").click();
+  await save(page).click();
+  await expect(page.getByText("Caleb Nguyen: logged an email from")).toBeVisible();
+  await expect(caleb).toContainText("MCAT score not recorded");
+  await page.getByRole("status").getByRole("button", { name: "Undo" }).click();
+  await expect(caleb).toContainText("No contact for 31 days");
+});

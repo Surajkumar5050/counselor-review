@@ -42,8 +42,15 @@ test("fixing the MCAT date needs the right one, and a date when it's another", (
   expect(missing(mcat, { keep: "new", date: "2027-03-01" })).toBeNull();
 });
 
+test("a contact needs call, email or text. The date can stay today", () => {
+  expect(missing({ name: "Log contact" }, { date: "2026-12-25", note: "left a voicemail" })).toBe(
+    "Pick what happened first.",
+  );
+  expect(missing({ name: "Log contact" }, { type: "email", date: "2026-12-25" })).toBeNull();
+});
+
 test("forms where an untouched save does no harm don't wait", () => {
   const coming = new Date("2026-12-29T18:00:00Z");
-  expect(missing({ name: "Log contact" }, {})).toBeNull();
+  expect(missing({ name: "Fix status", status: "senior", graduationDate: coming }, {})).toBeNull();
   expect(missing({ name: "Update session", id: 1, startsAt: coming, notes: null, needPrep: [] }, {})).toBeNull();
 });

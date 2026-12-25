@@ -17,6 +17,7 @@ test("log a contact for Caleb, mark him reviewed, undo it, and see it all in his
 
   await caleb.getByRole("button", { name: "Log contact" }).click();
   const form = page.getByRole("dialog", { name: "Log contact with Caleb Nguyen" });
+  await form.getByText("Call", { exact: true }).click();
   await form.getByLabel("Note").fill("Talked about his score report");
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toBeHidden();

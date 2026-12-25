@@ -91,7 +91,6 @@ function ContactFields() {
         name="type"
         label="How"
         options={rules.contactTypes.map((type) => ({ value: type, label: typeLabels[type] }))}
-        chosen="call"
       />
       <Field label="Date" type="date" name="date" max={today()} defaultValue={today()} />
       <NoteField />

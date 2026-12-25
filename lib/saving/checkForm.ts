@@ -46,7 +46,9 @@ function formRules(today: Date) {
       z.object({
         action: z.literal("log contact"),
         ...form,
-        type: z.enum(rules.contactTypes, "Choose call, email or text."),
+        type: z.enum(rules.contactTypes, {
+          error: ({ input }) => (input ? "Choose call, email or text." : rules.pickFirst),
+        }),
         date: pastDay,
         note,
       }),

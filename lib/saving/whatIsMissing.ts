@@ -1,5 +1,5 @@
 // What a form still needs before it can be saved, or null when it's ready.
-// Only for forms where a careless click on Save could change something important.
+// Only for forms where a careless click on Save could store something that never happened.
 import { isoDay } from "../dates";
 import { pickFirst } from "./formRules";
 import type { FormToOpen } from "./forms";
@@ -8,6 +8,9 @@ type Typed = Record<string, FormDataEntryValue | undefined>;
 
 export function whatIsMissing(form: FormToOpen, typed: Typed, now = new Date()): string | null {
   switch (form.name) {
+    case "Log contact":
+      return typed.type ? null : pickFirst;
+
     case "Update deadline":
       if (!typed.action) return pickFirst;
       if (typed.action === "submit deadline") return null;

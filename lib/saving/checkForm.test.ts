@@ -35,6 +35,12 @@ test("a date that doesn't exist or is far too old is refused", () => {
   }
 });
 
+test("a contact without call, email or text is refused, and says what to do", () => {
+  for (const type of [undefined, null, ""]) {
+    expect(check({ type })).toEqual({ ok: false, message: "Pick what happened first." });
+  }
+});
+
 test("only call, email or text", () => {
   expect(check({ type: "fax" })).toEqual({ ok: false, message: "Choose call, email or text." });
 });
