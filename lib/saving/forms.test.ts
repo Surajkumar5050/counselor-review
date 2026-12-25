@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { rankStudents } from "../ranking/rankStudents";
 import { booked, day, deadline, held, interview, makeStudent, mcat, today } from "../ranking/testHelpers";
 import type { StudentToRank } from "../ranking/types";
-import { formForReason, prepWarning, updateSession } from "./forms";
+import { bookSession, formForReason, prepWarning, updateSession } from "./forms";
 
 function mainForm(changes: Partial<StudentToRank>) {
   const [{ student, mainReason }] = rankStudents([makeStudent(changes)], today);
@@ -37,6 +37,11 @@ test("a session on or after the interview gets a warning, one before it doesn't"
   );
   expect(prepWarning(day(6), needPrep)).toBe("This is after the OHSU interview, so it won't count as prep.");
   expect(prepWarning(day(6), [])).toBeNull();
+});
+
+test("the warning also covers an exam that is still far away", () => {
+  const form = bookSession(makeStudent({ keyDates: [mcat(45)], sessions: [held(-10)] }), today);
+  expect(form).toEqual({ name: "Book session", needPrep: [{ title: "MCAT", date: day(45) }] });
 });
 
 test("moving the only prep session warns, but not when another one already counts", () => {
