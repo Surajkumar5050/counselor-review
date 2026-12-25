@@ -44,13 +44,13 @@ export function SaveMessage({ message, onClose }: { message: Message; onClose: (
   return (
     <div
       data-save-message
-      className="pointer-events-none fixed inset-x-0 top-1.5 z-20 mx-auto flex max-w-[1140px] px-3.5 lg:justify-end lg:pr-[190px]"
+      className="pointer-events-none fixed inset-x-0 top-1.5 z-20 mx-auto flex max-w-[1140px] px-3.5 lg:justify-end lg:pr-[300px]"
     >
       <div
         ref={box}
         tabIndex={-1}
         onKeyDown={(event) => event.key === "Escape" && close()}
-        className="slide-down pointer-events-auto flex min-h-[50px] grow items-center gap-1 rounded-2xl bg-ink py-0.5 pr-1 pl-4 text-[15px] leading-tight font-medium text-white lg:grow-0"
+        className="slide-down pointer-events-auto flex min-h-[50px] grow items-center gap-1 rounded-2xl bg-ink py-0.5 pr-1 pl-4 text-[15px] leading-tight font-medium text-white lg:max-w-[420px] lg:grow-0"
       >
         <p className="grow py-1 lg:pr-4">{message.message}</p>
         {changeId !== null && (

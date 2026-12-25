@@ -52,6 +52,14 @@ test("the find box gets everyone with their main reason, also on track and revie
   ]);
 });
 
+test("the number who need you leaves out on track and reviewed students", () => {
+  const late = { tasks: [task("Essay", -5)] };
+  const students = [student("Late", late), student("Missing info", { targetDegree: null }), student("On track")];
+  expect(buildReview(students, today).needYou).toBe(2);
+  students[0] = student("Late", { ...late, lastReviewedAt: thisMonday, reasonsAtReview: ["Essay"] });
+  expect(buildReview(students, today).needYou).toBe(1);
+});
+
 test("a reviewed student waits in Reviewed until Monday", () => {
   const essay = { tasks: [task("Essay", -5)], reasonsAtReview: ["Essay"] };
   const review = buildReview(

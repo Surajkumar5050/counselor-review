@@ -14,18 +14,17 @@ import { loadReview } from "@/lib/review/loadReview";
 export default async function WeeklyReviewPage() {
   await connection(); // Load on every visit, not once at build time.
   const review = await loadReview();
-  const needsYou = review.urgent.length + review.thisWeek.length + review.checkInfo.length;
 
   return (
     <>
       <Announce text="Your students are ready" />
-      <ReviewHeader reviewed={review.reviewed.length} total={review.total} />
+      <ReviewHeader needYou={review.needYou} reviewed={review.reviewed.length} total={review.total} />
       <div className="relative flex items-center justify-between gap-3">
         <p className="text-[15px] text-quiet">Week of {review.weekOf}</p>
         <FindStudent students={review.toFind} />
       </div>
       <WeekStrip days={review.days} />
-      {needsYou === 0 && <NobodyNeedsYou />}
+      {review.needYou === 0 && <NobodyNeedsYou />}
       <StudentSection title="Urgent" rows={review.urgent} size="large" />
       <StudentSection title="This week" rows={review.thisWeek} size="medium" />
       <StudentSection title="Check their info" rows={review.checkInfo} size="small" />

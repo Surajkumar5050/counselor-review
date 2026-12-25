@@ -1,4 +1,4 @@
-// One group of students who need attention, like "Urgent". It isn't shown when empty.
+// One group of students who need attention, like "Urgent 3". It isn't shown when empty.
 import type { ReviewRow } from "@/lib/review/buildReview";
 import { StudentRow, type RowSize } from "./StudentRow";
 
@@ -14,7 +14,7 @@ export function StudentSection({ title, rows, size }: Props) {
       <h2
         className={`px-4 pt-3 font-heading font-bold tracking-tight lg:px-[26px] lg:pt-4 lg:pb-1.5 ${titleSizes[size]}`}
       >
-        {title}
+        {title} <span className="ml-0.5 font-sans text-[0.8em] font-medium text-quiet">{rows.length}</span>
       </h2>
       <ol>
         {rows.map((row) => (

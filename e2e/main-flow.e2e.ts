@@ -9,6 +9,8 @@ test("log a contact for Caleb, mark him reviewed, undo it, and see it all in his
   const urgent = page.getByRole("region", { name: "Urgent" });
   await expect(urgent.getByRole("listitem").first()).toContainText("Maya Reyes");
   await expect(page.getByText("0 of 36 reviewed")).toBeVisible();
+  await expect(page.getByText("10 need you")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This week 4" })).toBeVisible();
 
   const caleb = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Caleb Nguyen" }) });
   await expect(caleb).toContainText("No contact for");
@@ -23,6 +25,7 @@ test("log a contact for Caleb, mark him reviewed, undo it, and see it all in his
 
   await caleb.getByRole("button", { name: "Mark reviewed" }).click();
   await expect(page.getByText("1 of 36 reviewed")).toBeVisible();
+  await expect(page.getByText("9 need you")).toBeVisible();
   await expect(caleb).toBeHidden();
 
   await page.getByRole("status").getByRole("button", { name: "Undo" }).click();
