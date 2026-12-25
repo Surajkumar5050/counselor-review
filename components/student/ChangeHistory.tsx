@@ -23,7 +23,7 @@ export function ChangeHistory({ studentId, changes }: { studentId: number; chang
                 <p className="text-[15px] text-quiet">{change.when}</p>
               </div>
               {change.state === "can undo" && <UndoButton changeId={change.id} what={change.what} />}
-              {change.state === "undone" && <p className="px-3 text-[15px] text-quiet">Undone</p>}
+              {change.state === "undone" && <p className="shrink-0 px-3 text-[15px] text-quiet">Undone</p>}
             </li>
           ))}
         </ul>
