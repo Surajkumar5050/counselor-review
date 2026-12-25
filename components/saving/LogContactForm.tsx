@@ -34,7 +34,10 @@ export function LogContactForm({ studentId, studentName, returnTo, onClose }: Pr
     startSaving(async () => {
       const result = await getResult(() => logContact({ ...typed, studentId, formId }));
       startTransition(() => {
-        if (!result.ok) return setProblem(result.message);
+        if (!result.ok) {
+          if (!dialog.current?.open) dialog.current?.showModal(); // Pressing Escape twice closes it even while saving.
+          return setProblem(result.message);
+        }
         onClose();
         showMessage({ ...result, returnTo });
       });
