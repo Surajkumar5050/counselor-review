@@ -1,6 +1,7 @@
 // From one note to a few suggested tasks. Nothing is added here. The counselor does that with the normal form.
 import { createHash } from "node:crypto";
 import { isoDay } from "../dates";
+import { KnownProblem, logProblem, withErrorId } from "../logProblem";
 import { longestNote } from "../saving/formRules";
 import { checkAnswer, readTasks, type Suggestion } from "./checkAnswer";
 import { instructions, type Question } from "./prompt";
@@ -30,9 +31,9 @@ export async function suggestTasks(question: Question, steps: Steps): Promise<Su
   }
 
   const answer = await steps.askAi(question);
-  if ("problem" in answer) return failed(answer.problem);
+  if ("problem" in answer) return failed(new KnownProblem(answer.problem));
   const tasks = checkAnswer(answer.text, question);
-  if (!tasks) return failed("the answer was broken");
+  if (!tasks) return failed(new KnownProblem("the answer was broken"));
 
   // If it found tasks but none passed the check, the next try may quote the note better.
   const allWereDropped = tasks.length === 0 && readTasks(answer.text)?.length !== 0;
@@ -40,9 +41,9 @@ export async function suggestTasks(question: Question, steps: Steps): Promise<Su
   return { tasks };
 }
 
-export function failed(problem: string): SuggestResult {
-  console.error(`Suggestions failed: ${problem}`);
-  return { message: "We couldn't get suggestions. Try again, or add the task yourself." };
+export function failed(error: unknown): SuggestResult {
+  const id = logProblem("suggest tasks", error);
+  return { message: withErrorId("We couldn't get suggestions. Try again, or add the task yourself.", id) };
 }
 
 // The same for the same note, date and open tasks. Today isn't part of it, because old dates are removed later anyway.

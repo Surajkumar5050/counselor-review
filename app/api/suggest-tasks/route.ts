@@ -33,8 +33,7 @@ async function suggest(studentId: unknown, line: unknown, address: string): Prom
         askAi: apiKey ? (question) => askClaude(question, apiKey) : null,
       },
     );
-  } catch {
-    // The raw error can include the note or the database address, so it is not logged.
-    return failed("could not use the database");
+  } catch (error) {
+    return failed(error);
   }
 }

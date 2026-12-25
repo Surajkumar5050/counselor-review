@@ -1,6 +1,7 @@
 "use server";
 // What the buttons call to save. Everything that arrives here is checked first, because anyone can send anything.
 import { refresh } from "next/cache";
+import { logProblem, withErrorId } from "@/lib/logProblem";
 import { checkForm, checkId } from "@/lib/saving/checkForm";
 import { saveForm, saveReview, saveUndo, saveUndoReview, type SaveResult } from "@/lib/saving/save";
 
@@ -33,9 +34,8 @@ async function trySaving(what: string, save: () => Promise<SaveResult>): Promise
     const result = await save();
     refresh(); // Sends the updated page back with the answer.
     return result;
-  } catch {
-    // The raw error can include names, notes or the database address, so it is not logged.
-    console.error(`Saving failed: could not ${what}`);
-    return { ok: false, message: "We couldn't save that. Wait a moment, then try again." };
+  } catch (error) {
+    const id = logProblem(what, error);
+    return { ok: false, message: withErrorId("We couldn't save that. Wait a moment, then try again.", id) };
   }
 }

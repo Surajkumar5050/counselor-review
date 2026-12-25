@@ -3,12 +3,19 @@
 import { Message } from "@/components/Message";
 import { BackLink } from "@/components/student/BackLink";
 import { TryAgainButton } from "@/components/TryAgainButton";
+import { withErrorId } from "@/lib/logProblem";
 
-export default function ErrorMessage({ retry }: { retry: () => void }) {
+type Props = { error: Error & { digest?: string }; retry: () => void };
+
+export default function ErrorMessage({ error, retry }: Props) {
   return (
     <>
       <BackLink />
-      <Message isAlert title="We couldn't load this student." text="Nothing is lost. Wait a moment, then try again.">
+      <Message
+        isAlert
+        title="We couldn't load this student."
+        text={withErrorId("Nothing is lost. Wait a moment, then try again.", error.digest)}
+      >
         <TryAgainButton onClick={() => retry()} />
       </Message>
     </>

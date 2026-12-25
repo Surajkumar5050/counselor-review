@@ -4,6 +4,7 @@ import "dotenv/config";
 import { easternDay } from "../lib/dates";
 import { db } from "../lib/db";
 import { getStudentsToRank } from "../lib/getStudents";
+import { logProblem } from "../lib/logProblem";
 import { rankStudents } from "../lib/ranking/rankStudents";
 
 async function main() {
@@ -18,7 +19,7 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error("Could not show the ranking:", error);
+    logProblem("show the ranking", error);
     process.exitCode = 1;
   })
   .finally(() => db.$disconnect());

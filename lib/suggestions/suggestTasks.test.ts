@@ -89,7 +89,9 @@ test("when every quote is wrong, nothing shows and the answer is not kept", asyn
 test("a slow or failed AI shows a message, and the log says why", async () => {
   const steps = { ...fakeSteps(), askAi: async () => ({ problem: "Claude took too long" }) };
   expect(await suggestTasks(question, steps)).toEqual({ message: expect.stringContaining("Try again") });
-  expect(log).toHaveBeenCalledWith("Suggestions failed: Claude took too long");
+  expect(log).toHaveBeenCalledWith(
+    expect.stringMatching(/^Error \w{6}: could not suggest tasks, Claude took too long, /),
+  );
 });
 
 test("when the limit is reached, the AI is not called", async () => {
