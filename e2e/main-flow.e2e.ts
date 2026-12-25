@@ -1,11 +1,8 @@
 // The main flow of the app, in a real browser: review the list, log a contact, mark reviewed, undo, check the history.
 import { expect, test } from "@playwright/test";
+import { freshStudents } from "./freshStudents";
 
-// Fresh demo students every time. The live site has another secret, so it would refuse this.
-test.beforeEach(async ({ request }) => {
-  const reset = await request.post("/api/reset-demo", { headers: { authorization: "Bearer only-for-tests" } });
-  expect(reset.ok()).toBe(true);
-});
+test.beforeEach(freshStudents);
 
 test("log a contact for Caleb, mark him reviewed, undo it, and see it all in his history", async ({ page }) => {
   await page.goto("/");

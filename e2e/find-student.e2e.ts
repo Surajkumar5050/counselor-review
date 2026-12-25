@@ -1,5 +1,8 @@
 // The "Find a student" box, with the keyboard only.
 import { expect, test } from "@playwright/test";
+import { freshStudents } from "./freshStudents";
+
+test.beforeEach(freshStudents);
 
 test("find Sam inside on track, and open his page", async ({ page }) => {
   await page.goto("/");
