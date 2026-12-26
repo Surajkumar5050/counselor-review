@@ -6,6 +6,8 @@ export function formTitle(form: FormToOpen, studentName: string): { title: strin
   switch (form.name) {
     case "Log contact":
       return { title: `Log contact with ${studentName}` };
+    case "Add":
+      return { title: "Add a task or session", detail: studentName };
     case "Update deadline":
       return { title: form.title, detail: `${studentName}, due ${shortDate(form.date)}` };
     case "Book session":

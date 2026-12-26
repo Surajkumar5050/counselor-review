@@ -29,6 +29,14 @@ describe("what a line says while a save is on its way", () => {
     });
   });
 
+  test("Add can be a task or a session", () => {
+    const form = { name: "Add" as const, needPrep: [] };
+    const task = { action: "add task", title: "Send transcript", date: "2027-01-05" };
+    expect(expectedLine(form, task, today)).toMatchObject({ list: "tasks", line: { what: "Send transcript" } });
+    const session = { action: "book session", date: "2026-12-27", time: "09:00" };
+    expect(expectedLine(form, session, today)).toMatchObject({ list: "dates", line: { what: "Session, 9 am" } });
+  });
+
   test("a task that moves or is done stays the same line", () => {
     const form = { name: "Change date", id: 5, title: "Essay", date: day("2026-12-20") } as const;
     expect(expectedLine(form, { action: "move task", date: "2026-12-28" }, today)).toMatchObject({

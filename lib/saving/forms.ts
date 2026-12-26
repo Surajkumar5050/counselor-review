@@ -9,6 +9,7 @@ export type FormToOpen =
   | { name: "Update deadline"; id: number; title: string; date: Date }
   | { name: "Book session"; needPrep: Event[] }
   | { name: "Update session"; id: number; startsAt: Date; notes: string | null; needPrep: Event[] }
+  | { name: "Add"; needPrep: Event[] } // A task or a session.
   | { name: "Add task"; title?: string; date?: Date } // Filled in already for a suggested task.
   | { name: "Change date"; id: number; title: string; date: Date }
   | { name: "Fix MCAT date"; dates: { id: number; date: Date }[] }
@@ -40,6 +41,10 @@ export function formForReason(reason: Reason, student: StudentToRank, today: Dat
 
 export function updateDeadline({ id, title, date }: { id: number; title: string; date: Date }): FormToOpen {
   return { name: "Update deadline", id, title, date };
+}
+
+export function addForm(student: StudentToRank, today: Date): FormToOpen {
+  return { name: "Add", needPrep: needPrep(student, today) };
 }
 
 export function bookSession(student: StudentToRank, today: Date): FormToOpen {

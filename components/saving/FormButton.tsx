@@ -11,10 +11,11 @@ type Props = {
   studentName: string;
   label?: string; // A shorter label, for a button right beside what it changes.
   about?: string; // What that is, for screen readers.
+  onSaved?: () => void;
   className: string;
 };
 
-export function FormButton({ form, studentId, studentName, label = form.name, about, className }: Props) {
+export function FormButton({ form, studentId, studentName, label = form.name, about, onSaved, className }: Props) {
   const [places, setPlaces] = useState<string[] | null>(null); // Set while the form is open.
 
   return (
@@ -35,6 +36,7 @@ export function FormButton({ form, studentId, studentName, label = form.name, ab
           studentName={studentName}
           returnTo={places}
           onClose={() => setPlaces(null)}
+          onSaved={onSaved}
         />
       )}
     </>

@@ -16,9 +16,10 @@ type Props = {
   studentName: string;
   returnTo: string[];
   onClose: () => void;
+  onSaved?: () => void;
 };
 
-export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Props) {
+export function SaveForm({ form, studentId, studentName, returnTo, onClose, onSaved }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const { title, detail } = formTitle(form, studentName);
@@ -32,7 +33,10 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
     recordId: "id" in form ? form.id : undefined,
     returnTo,
     whatToExpect: (typed) => whatToExpect(form, typed),
-    onSaved: onClose,
+    onSaved: () => {
+      onClose();
+      onSaved?.();
+    },
     onProblem: () => {
       if (!dialog.current?.open) dialog.current?.showModal();
     },

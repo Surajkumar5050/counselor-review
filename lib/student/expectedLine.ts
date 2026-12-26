@@ -24,7 +24,10 @@ export function expectedLine(form: FormToOpen, typed: Typed, today: Date): Expec
       const what = contactNames[typed.type as keyof typeof contactNames];
       return { list: "history", line: makeLine(newKey, what, day, howLongAgo(day, today), false, note) };
     }
+    case "Add":
     case "Add task":
+    case "Book session":
+      if (action === "book session") return { list: "dates", line: sessionLine(newKey, typed, day, when, note) };
       return { list: "tasks", line: makeLine(newKey, String(typed.title).trim(), day, when) };
 
     case "Change date": {
@@ -37,8 +40,6 @@ export function expectedLine(form: FormToOpen, typed: Typed, today: Date): Expec
       if (action === "submit deadline") return { list: "dates", line: makeLine(key, form.title, today, "submitted") };
       return { list: "dates", line: makeLine(key, form.title, day, when, isVeryClose(day, today)) };
     }
-    case "Book session":
-      return { list: "dates", line: sessionLine(newKey, typed, day, when, note) };
 
     case "Update session": {
       const key = `session-${form.id}`;

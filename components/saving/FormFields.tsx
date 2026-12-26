@@ -23,18 +23,13 @@ export function FormFields({ form }: { form: FormToOpen }) {
       );
     case "Update session":
       return form.startsAt <= new Date() ? <HeldOrMissedFields notes={form.notes} /> : <MoveOrCancelFields {...form} />;
+    case "Add":
+      return <TaskOrSessionFields {...form} />;
     case "Add task":
       return (
         <>
           <Action does="add task" />
-          <Field
-            label="Task"
-            name="title"
-            maxLength={rules.longestTitle}
-            autoComplete="off"
-            defaultValue={form.title}
-          />
-          <ComingDateField label="Due date" start={form.date} />
+          <TaskFields title={form.title} date={form.date} />
         </>
       );
     case "Change date":
@@ -71,6 +66,41 @@ export function FormFields({ form }: { form: FormToOpen }) {
     case "Fix status":
       return <StatusFields status={form.status} graduationDate={form.graduationDate} />;
   }
+}
+
+function TaskOrSessionFields({ needPrep }: Extract<FormToOpen, { name: "Add" }>) {
+  const [action, setAction] = useState("add task");
+  return (
+    <>
+      <Choice
+        name="action"
+        label="What to add"
+        options={[
+          { value: "add task", label: "Task" },
+          { value: "book session", label: "Session" },
+        ]}
+        chosen={action}
+        onChoose={setAction}
+      />
+      {action === "add task" ? (
+        <TaskFields />
+      ) : (
+        <>
+          <SessionTimeFields needPrep={needPrep} />
+          <NoteField />
+        </>
+      )}
+    </>
+  );
+}
+
+function TaskFields({ title, date }: { title?: string; date?: Date }) {
+  return (
+    <>
+      <Field label="Task" name="title" maxLength={rules.longestTitle} autoComplete="off" defaultValue={title} />
+      <ComingDateField label="Due date" start={date} />
+    </>
+  );
 }
 
 // Today or later. Starts on the date it has now, unless that has passed.
