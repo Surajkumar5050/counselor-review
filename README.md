@@ -62,9 +62,9 @@ into one line.
 ## On a phone
 
 The list becomes one student after another, with buttons big enough for a thumb. Maya,
-Ana and Marcus still come first. Forms slide up from the bottom. On a student's page the
-profile, goals and their own words stay closed until you tap them, so it isn't a long
-scroll.
+Ana and Marcus still come first. Forms slide up from the bottom. A student's page starts
+with why they need you, what's next and the last note. Older notes, school, hours, goals
+and their own words stay closed until you tap them, so it isn't a long scroll.
 
 ## What I left out
 
@@ -75,8 +75,8 @@ There's no AI in the ranking. A counselor should be able to say why Maya is firs
 without asking a model. I use it in one small place. Session notes look like this one
 of Ana's: "debrief colorado. felt ok, froze on 'tell me about a failure'. needs 2-3
 stories ready". There's a task in there, and it's easy to forget. So each note has a
-button that suggests tasks and quotes the words they came from. Nothing is saved until
-the counselor adds it.
+button that suggests tasks and highlights the words they came from. Nothing is saved
+until the counselor adds it.
 
 ## What isn't perfect
 
@@ -123,7 +123,7 @@ To check it:
 ```bash
 npm test               # the ranking rules, saving, undo and bad input
 npm run ranking        # prints the list in order, to compare with the page
-npm run test:e2e       # the main flow, the find box, the forms and saving, in a browser
+npm run test:e2e       # the main flow, the find box, the forms, saving and the student page, in a browser
 npm run suggestions    # asks the real AI about the 8 notes, which costs a little money
 ```
 
