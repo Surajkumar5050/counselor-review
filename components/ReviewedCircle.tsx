@@ -12,7 +12,7 @@ export function ReviewedCircle({ isFilled = false, isSmall = false }: Props) {
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className={`shrink-0 fill-none ${isSmall ? "size-4 lg:size-3.5" : "size-6 lg:size-[22px]"}`}
+      className={`shrink-0 fill-none ${isSmall ? "size-4" : "size-6 lg:size-[22px]"}`}
     >
       <circle cx="12" cy="12" r="10.5" className={`stroke-[1.8] ${circle}`} />
       <path

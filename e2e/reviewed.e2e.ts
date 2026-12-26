@@ -1,5 +1,5 @@
 // Marking students reviewed, from the on track list and with a problem that is still open.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { freshStudents } from "./freshStudents";
 
 test.beforeEach(freshStudents);
@@ -27,14 +27,33 @@ test("Maya stays in Urgent after a review, until her deadline is fixed, and all 
   const urgent = page.getByRole("region", { name: "Urgent" });
   const maya = urgent.getByRole("listitem").filter({ hasText: "Maya Reyes" });
   const history = page.getByRole("group").filter({ has: page.getByRole("heading", { name: "History" }) });
+  const mainButton = maya.getByRole("button", { name: "Update deadline for Maya Reyes" });
+  const color = (part: Locator) => part.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const [rowBefore, buttonBefore] = [await color(maya), await color(mainButton)];
 
   await maya.getByRole("button", { name: "Mark reviewed: Maya Reyes" }).click();
   await expect(
     page.getByText("Maya Reyes marked reviewed. Stays in Urgent until Burrell secondary is fixed."),
   ).toBeVisible();
   await expect(urgent.getByRole("listitem")).toContainText(["Ana Petrova", "Marcus Bell", "Maya Reyes"]);
-  await expect(maya.getByText("Reviewed", { exact: true })).toBeVisible();
+  await expect(maya.getByText("Reviewed, still open")).toBeVisible();
   await expect(maya.getByRole("button", { name: "Mark reviewed: Maya Reyes" })).toHaveCount(0);
+
+  // Her row is calmer than Ana's, who wasn't looked at yet.
+  const ana = urgent.getByRole("listitem").filter({ hasText: "Ana Petrova" });
+  await page.getByRole("status").getByRole("button", { name: "Close" }).click();
+  expect(await color(maya)).not.toBe(rowBefore);
+  expect(await color(ana)).toBe(rowBefore);
+  expect(await color(mainButton)).not.toBe(buttonBefore);
+  await expect(ana.getByText("Reviewed, still open")).toHaveCount(0);
+
+  // Coming back from Ana's page marks her row, but never in green, because that means reviewed.
+  await ana.getByRole("link", { name: "Ana Petrova" }).click();
+  await expect(page.getByRole("heading", { name: "Ana Petrova", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Weekly review" }).click();
+  await expect(ana.getByRole("link", { name: "Ana Petrova" })).toBeFocused();
+  expect(await color(ana)).toBe(rowBefore);
+
   await expect(page.getByText("1 of 36 reviewed")).toBeVisible();
   await expect(page.getByText("10 need you")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Urgent 3" })).toBeVisible();
@@ -42,7 +61,7 @@ test("Maya stays in Urgent after a review, until her deadline is fixed, and all 
 
   // Her own page says the same.
   await maya.getByRole("link", { name: "Maya Reyes" }).click();
-  await expect(page.getByText("Stays in Urgent until Burrell secondary is fixed.").last()).toBeVisible();
+  await expect(page.getByText("Reviewed, still open. Stays in Urgent until Burrell secondary is fixed.")).toBeVisible();
   await page.getByRole("link", { name: "Weekly review" }).click();
 
   await maya.getByRole("button", { name: "Update deadline for Maya Reyes" }).click();
@@ -56,8 +75,8 @@ test("Maya stays in Urgent after a review, until her deadline is fixed, and all 
   // Undo the deadline, then the review.
   await page.getByRole("status").getByRole("button", { name: "Undo" }).click();
   await expect(maya).toContainText("Burrell secondary missed by 1 day");
-  await expect(maya.getByText("Reviewed", { exact: true })).toBeVisible();
-  await maya.getByRole("button", { name: "Undo reviewed for Maya Reyes" }).click();
+  await expect(maya.getByText("Reviewed, still open")).toBeVisible();
+  await maya.getByRole("button", { name: "Undo review for Maya Reyes" }).click();
   await expect(page.getByText("0 of 36 reviewed")).toBeVisible();
   await expect(urgent.getByRole("listitem").first()).toContainText("Maya Reyes");
   await expect(maya.getByRole("button", { name: "Mark reviewed: Maya Reyes" })).toBeVisible();

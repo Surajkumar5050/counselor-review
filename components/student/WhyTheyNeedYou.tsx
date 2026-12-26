@@ -3,11 +3,12 @@ import type { ReviewRow } from "@/lib/review/buildReview";
 import { AlsoLine } from "../AlsoLine";
 import { ReasonText } from "../ReasonText";
 import { ActionButton, MarkReviewedButton } from "../RowButtons";
+import { StillOpen } from "../StillOpen";
 
 export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
   const isOnTrack = review.rule === 6;
   const isUrgent = review.rule === 1;
-  const size = isUrgent ? "large" : "medium"; // Solid button only when it's urgent, like the weekly review.
+  const size = isUrgent ? "large" : "medium";
 
   return (
     <section
@@ -26,15 +27,17 @@ export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
         {isOnTrack && <p>{review.next ? `Next: ${review.next}` : "Nothing coming up"}</p>}
         <AlsoLine also={review.also} />
         {review.seenBefore.length > 0 && <p>You saw before: {review.seenBefore.join(", ")}</p>}
-        {review.isReviewed && (
-          <p>
-            Reviewed this week.
-            {review.reason.fixedWhen && ` Stays in Urgent until ${review.reason.fixedWhen}.`}
-          </p>
-        )}
+        {review.isReviewed && !isUrgent && <p>Reviewed this week</p>}
+        {review.isReviewed && isUrgent && <StillOpen until={review.reason.fixedWhen} />}
       </div>
       <div className="flex gap-2 min-[360px]:gap-2.5">
-        <ActionButton form={review.form} studentId={review.id} studentName={review.name} size={size} />
+        <ActionButton
+          form={review.form}
+          studentId={review.id}
+          studentName={review.name}
+          size={size}
+          isReviewed={review.isReviewed}
+        />
         {(isUrgent || !review.isReviewed) && (
           <MarkReviewedButton
             studentId={review.id}

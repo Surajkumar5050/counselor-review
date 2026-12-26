@@ -1,8 +1,11 @@
 // One student who needs attention: who they are, why, and the two buttons.
+// White means not looked at yet. A reviewed student who is still urgent gets a calm light green row.
+// The row you came back to has a green bar on its left edge, so it never looks reviewed.
 import type { ReviewRow } from "@/lib/review/buildReview";
 import { AlsoLine } from "./AlsoLine";
 import { ReasonText } from "./ReasonText";
 import { ActionButton, MarkReviewedButton } from "./RowButtons";
+import { StillOpen } from "./StillOpen";
 import { StudentLink } from "./StudentLink";
 
 export type RowSize = "large" | "medium" | "small";
@@ -19,8 +22,7 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
   return (
     <li
       id={`student-${row.id}`}
-      data-new={row.newSince ? true : undefined}
-      className="student-row group border-line not-first:border-t has-[a:focus]:bg-highlight data-new:bg-new"
+      className={`student-row group border-line not-first:border-t has-[a:focus]:shadow-[inset_4px_0_0_var(--color-accent)] ${row.isReviewed ? "bg-new" : ""}`}
     >
       <div
         className={`grid grid-cols-1 items-center gap-x-6 gap-y-px px-4 pt-2.5 pb-2 lg:grid-cols-[200px_1fr_auto] lg:px-[26px] ${style.row}`}
@@ -38,9 +40,16 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
           </p>
           <AlsoLine also={row.also} />
           {row.seenBefore.length > 0 && <p>You saw before: {row.seenBefore.join(", ")}</p>}
+          {row.isReviewed && <StillOpen />}
         </div>
-        <div className="mt-[7px] flex gap-2 max-[359px]:flex-wrap min-[360px]:gap-2.5 lg:mt-0">
-          <ActionButton form={row.form} studentId={row.id} studentName={row.name} size={size} />
+        <div className="mt-[7px] flex gap-2 min-[360px]:gap-2.5 lg:mt-0">
+          <ActionButton
+            form={row.form}
+            studentId={row.id}
+            studentName={row.name}
+            size={size}
+            isReviewed={row.isReviewed}
+          />
           <MarkReviewedButton
             studentId={row.id}
             studentName={row.name}
