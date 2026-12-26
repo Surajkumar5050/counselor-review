@@ -1,6 +1,6 @@
 // Keeps the AI's answers and limits how often it is asked.
 import { countOne, visitorCode } from "../dailyCounts";
-import { db } from "../db";
+import { db, type Db } from "../db";
 
 const perVisitor = 10; // A day.
 const forEveryone = 50;
@@ -11,7 +11,7 @@ export async function findAnswer(key: string) {
 }
 
 // Which of these keys have an answer.
-export async function findSavedKeys(keys: string[]) {
+export async function findSavedKeys(db: Db, keys: string[]) {
   if (keys.length === 0) return [];
   const saved = await db.suggestionAnswer.findMany({ where: { key: { in: keys } }, select: { key: true } });
   return saved.map(({ key }) => key);

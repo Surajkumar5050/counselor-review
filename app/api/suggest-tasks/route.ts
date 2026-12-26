@@ -1,6 +1,7 @@
 // Suggests tasks from one note. This is not in app/actions.ts, because actions wait for each other,
 // and a slow answer from the AI would hold up every save.
 import { easternDay } from "@/lib/dates";
+import { read } from "@/lib/db";
 import { getStudent } from "@/lib/getStudents";
 import { checkId } from "@/lib/saving/checkForm";
 import { askClaude } from "@/lib/suggestions/askClaude";
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
 async function suggest(studentId: unknown, line: unknown, headers: Headers): Promise<SuggestResult> {
   try {
     const id = checkId(studentId);
-    const student = id && (await getStudent(id));
+    const student = id && (await read((db) => getStudent(db, id)));
     const found = student && findNote(student, line);
     if (!found) return { message: "That note isn't there any more. Reload the page." };
 

@@ -10,7 +10,7 @@ export async function resetDemoData(now = new Date()) {
   await db.$transaction(
     async (tx) => {
       // Waits for saves that are still busy, but gives up before it holds up the site for long.
-      await tx.$executeRaw`SET LOCAL lock_timeout = '12s'`;
+      await tx.$executeRaw`SET LOCAL lock_timeout = '5s'`;
 
       // Also empties every table linked to students. The daily counts aren't linked, so nobody gets new AI turns.
       await tx.$executeRaw`TRUNCATE TABLE "students" CASCADE`;

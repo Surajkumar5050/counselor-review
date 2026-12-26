@@ -8,7 +8,7 @@ import { logProblem } from "../lib/logProblem";
 import { rankStudents } from "../lib/ranking/rankStudents";
 
 async function main() {
-  const ranked = rankStudents(await getStudentsToRank(), easternDay(new Date()));
+  const ranked = rankStudents(await getStudentsToRank(db), easternDay(new Date()));
 
   for (const { position, student, mainReason, otherReasons, nextAction } of ranked) {
     console.log(`${position}. ${student.name}: ${mainReason.text}`);
