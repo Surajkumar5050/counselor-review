@@ -1,70 +1,44 @@
 "use client";
-// One suggested task, with the words it came from. Add saves it like any other new task.
-import { useEffect, useRef } from "react";
-import { easternDay } from "@/lib/dates";
-import { expectedLine } from "@/lib/student/expectedLine";
+// One suggested task on one line. Add opens the normal task form, already filled in. Nothing is saved before that.
+import { shortDate } from "@/lib/dates";
 import type { Suggestion } from "@/lib/suggestions/checkAnswer";
-import { FormFields } from "../saving/FormFields";
-import { useFormSave } from "../saving/useFormSave";
+import { FormButton } from "../saving/FormButton";
+import { smallButton } from "./smallButton";
 
 type Props = {
   task: Suggestion & { id: string };
   studentId: number;
-  returnTo: string[];
-  fadeDelay: number; // So the cards come in one just after the other.
+  studentName: string;
   onAdded: () => void;
   onIgnore: () => void;
 };
 
-export function SuggestedTask({ task, studentId, returnTo, fadeDelay, onAdded, onIgnore }: Props) {
-  const {
-    isSaving,
-    problem,
-    form: formProps,
-  } = useFormSave({
-    studentId,
-    returnTo,
-    whatToExpect: (typed) => ({ expected: expectedLine({ name: "Add task" }, typed, easternDay(new Date())) }),
-    onSaved: onAdded,
-  });
-  const addButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (problem) addButton.current?.focus(); // The keyboard was lost while this was hidden.
-  }, [problem]);
+export function SuggestedTask({ task, studentId, studentName, onAdded, onIgnore }: Props) {
   const date = task.dueDate ? new Date(task.dueDate) : undefined;
 
   return (
-    <form
-      id={task.id}
-      hidden={isSaving} // The task is in the list by now. If saving fails, this comes back as it was.
-      aria-label={`Suggested task: ${task.title}`}
-      className="fade-in flex flex-col gap-3 rounded-2xl bg-new p-3.5 [[hidden]]:hidden"
-      style={{ animationDelay: `${fadeDelay}ms` }}
-      {...formProps}
-    >
-      <p className="break-words text-quiet">From the note: “{task.quote}”</p>
-      <div className="grid gap-3 sm:grid-cols-[1fr_170px]">
-        <FormFields form={{ name: "Add task", title: task.title, date }} />
-      </div>
-      <p role="alert" className="font-medium text-late empty:hidden">
-        {problem}
+    <li id={task.id} className="fade-in flex min-h-11 items-center border-line not-first:border-t">
+      <p className="grow py-2 pr-2 font-medium">
+        {task.title}
+        {date && <span className="text-[15px] font-normal whitespace-nowrap text-quiet"> {shortDate(date)}</span>}
       </p>
-      <div className="flex gap-2.5">
-        <button
-          ref={addButton}
-          type="submit"
-          className="h-11 cursor-pointer rounded-full bg-accent px-6 font-semibold text-white"
-        >
-          Add
-        </button>
-        <button
-          type="button"
-          onClick={onIgnore}
-          className="h-11 cursor-pointer rounded-full bg-white px-5 font-medium text-quiet hover:bg-highlight"
-        >
-          Ignore
-        </button>
-      </div>
-    </form>
+      <FormButton
+        form={{ name: "Add task", title: task.title, date }}
+        studentId={studentId}
+        studentName={studentName}
+        label="Add"
+        about={task.title}
+        onSaved={onAdded}
+        className={`text-[15px] font-semibold text-accent ${smallButton}`}
+      />
+      <button
+        type="button"
+        aria-label={`Ignore: ${task.title}`}
+        onClick={onIgnore}
+        className={`-mr-3 text-[15px] font-medium text-quiet ${smallButton}`}
+      >
+        Ignore
+      </button>
+    </li>
   );
 }

@@ -20,7 +20,7 @@ export function PhoneFold({ title, children }: { title: string; children: ReactN
           <Arrow />
           {title}
         </button>
-        <span className="max-lg:hidden">{title}</span>
+        <span className="flex min-h-8 items-center max-lg:hidden">{title}</span>
       </h2>
       <div id={contentId} className={`px-4 pb-3.5 lg:p-0 ${isOpen ? "" : "max-lg:hidden"}`}>
         {children}

@@ -26,7 +26,7 @@ export async function loadStudent(id: string) {
     });
     return {
       ...page,
-      dates: { ...page.dates, comingUp: page.dates.comingUp.map(addAnswer) },
+      next: page.next.map(addAnswer),
       history: page.history.map(addAnswer),
       changes: changeLines(changes),
     };

@@ -1,26 +1,31 @@
 "use client";
-// Suggests tasks from one note, only when asked. The counselor adds or ignores each one.
-// While the AI reads, soft placeholder cards hold the place. A saved answer comes quickly, so it needs none.
-import { useRef, useState } from "react";
+// One note, exactly as written, with a button that suggests tasks from it. The AI only reads it when asked.
+// While it reads, soft lines hold the place. A saved answer comes quickly, so it needs none.
+import { useRef, useState, type ReactNode } from "react";
 import { changeSmoothly } from "@/lib/changeSmoothly";
 import { focusFirst } from "@/lib/focus";
 import type { Suggestion } from "@/lib/suggestions/checkAnswer";
+import { markWords } from "@/lib/suggestions/markWords";
 import type { SuggestResult } from "@/lib/suggestions/suggestTasks";
 import type { Line } from "@/lib/student/types";
-import { PlaceholderCards } from "./PlaceholderCards";
+import { PlaceholderLines } from "./PlaceholderLines";
 import { ReadingText } from "./ReadingText";
+import { smallButton } from "./smallButton";
 import { SuggestedTask } from "./SuggestedTask";
 
 type Props = {
   studentId: number;
+  studentName: string;
   line: string; // Which note, like "session-12".
+  note: string;
   about: string; // The same in words, for screen readers.
   answer: Line["answer"];
+  children?: ReactNode; // Other buttons for this line, in front of Suggest tasks.
 };
 
 const longestWait = 30_000;
 
-export function SuggestTasks({ studentId, line, about, answer }: Props) {
+export function Note({ studentId, studentName, line, note, about, answer, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [isLooking, setIsLooking] = useState(false);
   const [message, setMessage] = useState("");
@@ -66,40 +71,60 @@ export function SuggestTasks({ studentId, line, about, answer }: Props) {
 
   return (
     <>
-      <button
-        type="button"
-        aria-label={`${isOpen ? "Hide suggestions" : "Suggest tasks"}: ${about}`}
-        aria-disabled={isLooking}
-        onClick={() => (isOpen ? setTasks([]) : look())}
-        className="h-11 shrink-0 cursor-pointer rounded-full px-3 font-medium text-quiet hover:bg-soft aria-disabled:cursor-default"
-      >
-        {isOpen ? "Hide suggestions" : isLooking && placeholders === "none" ? "Looking…" : "Suggest tasks"}
-      </button>
-      <div ref={box} className="w-full pl-3">
-        <p role="status" className="text-quiet not-empty:pb-2">
-          {isOpen ? "Suggested by AI. Check before you add." : placeholders === "waiting" ? <ReadingText /> : message}
-        </p>
-        <div className="flex flex-col gap-2.5 not-empty:pb-3">
-          {placeholders !== "none" && (
-            <PlaceholderCards
-              isLeaving={placeholders === "leaving"}
-              onGone={() => changeSmoothly(box.current, () => setPlaceholders("none"))}
-            />
-          )}
-          {tasks.map((task, index) => (
+      <NoteText note={note} quotes={tasks.map((task) => task.quote)} />
+      <div ref={box} className="-mb-3">
+        <div className="-ml-3 flex flex-wrap items-center">
+          {children}
+          <button
+            type="button"
+            aria-label={`${isOpen ? "Hide suggestions" : "Suggest tasks"}: ${about}`}
+            aria-disabled={isLooking}
+            onClick={() => (isOpen ? setTasks([]) : look())}
+            className={`text-[15px] font-medium text-quiet aria-disabled:cursor-default ${smallButton}`}
+          >
+            {isOpen ? "Hide suggestions" : isLooking && placeholders === "none" ? "Looking…" : "Suggest tasks"}
+          </button>
+          <p role="status" className="px-3 text-[15px] text-quiet">
+            {isOpen ? "Suggested by AI" : placeholders === "waiting" ? <ReadingText /> : message}
+          </p>
+        </div>
+        {placeholders !== "none" && (
+          <PlaceholderLines
+            isLeaving={placeholders === "leaving"}
+            onGone={() => changeSmoothly(box.current, () => setPlaceholders("none"))}
+          />
+        )}
+        <ul>
+          {tasks.map((task) => (
             <SuggestedTask
               key={task.id}
               task={task}
               studentId={studentId}
-              returnTo={[line]}
-              fadeDelay={index * 60}
+              studentName={studentName}
               onAdded={() => remove(task.id)}
               onIgnore={() => ignore(task.id)}
             />
           ))}
-        </div>
+        </ul>
       </div>
     </>
+  );
+}
+
+// The words a suggestion came from are highlighted.
+function NoteText({ note, quotes }: { note: string; quotes: string[] }) {
+  return (
+    <p className="break-words whitespace-pre-wrap">
+      {markWords(note, quotes).map(({ text, isMarked }, index) =>
+        isMarked ? (
+          <mark key={index} className="rounded-sm bg-highlight box-decoration-clone text-ink">
+            {text}
+          </mark>
+        ) : (
+          text
+        ),
+      )}
+    </p>
   );
 }
 

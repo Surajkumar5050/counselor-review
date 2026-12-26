@@ -3,8 +3,6 @@ import { Announce } from "@/components/Announce";
 import { Shape, ShapeBox, Shapes } from "@/components/Shapes";
 import { BackLink } from "@/components/student/BackLink";
 
-const column = "flex min-w-0 flex-col gap-3 lg:gap-4";
-
 export default function Loading() {
   return (
     <>
@@ -25,19 +23,16 @@ export default function Loading() {
           </div>
         </div>
         <div className="grid gap-3 lg:grid-cols-[1fr_360px] lg:items-start lg:gap-4">
-          <div className={column}>
-            <ShapeBox lines={1}>
+          <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+            <ShapeBox lines={2}>
               <LineShape />
             </ShapeBox>
             <ShapeBox lines={2}>
               <LineShape />
             </ShapeBox>
-            <ShapeBox lines={3}>
-              <LineShape />
-            </ShapeBox>
           </div>
-          <div className={`${column} max-lg:hidden`}>
-            <ShapeBox lines={9}>
+          <div className="max-lg:hidden">
+            <ShapeBox lines={5}>
               <LineShape />
             </ShapeBox>
           </div>

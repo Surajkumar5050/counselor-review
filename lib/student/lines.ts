@@ -1,4 +1,4 @@
-// The lists on the student page: tasks, dates, and past sessions and contacts.
+// The lists on the student page: what's next, what is finished, and past sessions and contacts.
 import { daysUntil, easternDay, easternTime, isoDay, shortDate } from "../dates";
 import { countDays, whenIs } from "../ranking/rules";
 import { updateDeadline, updateSession, type FormToOpen } from "../saving/forms";
@@ -6,23 +6,30 @@ import type { Line, StudentDetails } from "./types";
 
 const veryCloseDays = 3;
 
-export function taskLines({ tasks }: StudentDetails, today: Date) {
-  const open = tasks
-    .filter((task) => !task.completedAt)
-    .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())
-    .map((task) => ({ task, daysLeft: daysUntil(task.dueDate, today) }));
-
+// Tasks, dates and booked sessions in one list by date, so what is late or missed comes first.
+// On the same day, dates go before tasks.
+export function nextLines(student: StudentDetails, today: Date, mainForm: FormToOpen | null) {
+  const tasks = taskLines(student, today);
+  const dates = dateLines(student, today, mainForm);
   return {
-    late: open
-      .filter(({ daysLeft }) => daysLeft < 0)
-      .map(({ task, daysLeft }) => openTaskLine(task, `${countDays(-daysLeft)} late`, true)),
-    upcoming: open
-      .filter(({ daysLeft }) => daysLeft >= 0)
-      .map(({ task, daysLeft }) => openTaskLine(task, whenIs(daysLeft))),
-    finished: tasks
-      .flatMap((task) => (task.completedAt ? [{ ...task, day: easternDay(task.completedAt) }] : []))
-      .sort((a, b) => b.day.getTime() - a.day.getTime())
-      .map((task) => makeLine(`task-${task.id}`, task.title, task.day, "finished")),
+    next: [...dates.comingUp, ...tasks.open].sort((a, b) => a.date.localeCompare(b.date)),
+    finished: [...tasks.finished, ...dates.past].sort((a, b) => b.date.localeCompare(a.date)),
+  };
+}
+
+function taskLines({ tasks }: StudentDetails, today: Date) {
+  return {
+    open: tasks
+      .filter((task) => !task.completedAt)
+      .map((task) => {
+        const daysLeft = daysUntil(task.dueDate, today);
+        return daysLeft < 0
+          ? openTaskLine(task, `${countDays(-daysLeft)} late`, true)
+          : openTaskLine(task, whenIs(daysLeft));
+      }),
+    finished: tasks.flatMap(({ id, title, completedAt }) =>
+      completedAt ? [makeLine(`task-${id}`, title, easternDay(completedAt), "finished")] : [],
+    ),
   };
 }
 
@@ -35,7 +42,7 @@ function openTaskLine({ id, title, dueDate }: StudentDetails["tasks"][number], w
 
 // Coming up also keeps deadlines that were missed and never sent, so they can't disappear.
 // The deadline the main button opens gets no second button here.
-export function dateLines(student: StudentDetails, today: Date, mainForm: FormToOpen | null) {
+function dateLines(student: StudentDetails, today: Date, mainForm: FormToOpen | null) {
   const dates = student.keyDates.map((keyDate) => ({ ...keyDate, daysLeft: daysUntil(keyDate.date, today) }));
   const isComingUp = (date: (typeof dates)[number]) =>
     !date.completedAt && (date.daysLeft >= 0 || date.type === "deadline");
@@ -68,10 +75,8 @@ export function dateLines(student: StudentDetails, today: Date, mainForm: FormTo
       .map(({ id, type, title, date, completedAt }) => {
         const isSubmitted = type === "deadline" && completedAt;
         const day = isSubmitted ? easternDay(completedAt) : date;
-        return { day, line: makeLine(`date-${id}`, title, day, isSubmitted ? "submitted" : howLongAgo(day, today)) };
-      })
-      .sort((a, b) => b.day.getTime() - a.day.getTime())
-      .map(({ line }) => line),
+        return makeLine(`date-${id}`, title, day, isSubmitted ? "submitted" : howLongAgo(day, today));
+      }),
   };
 }
 

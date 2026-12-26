@@ -47,7 +47,7 @@ export function addForm(student: StudentToRank, today: Date): FormToOpen {
   return { name: "Add", needPrep: needPrep(student, today) };
 }
 
-export function bookSession(student: StudentToRank, today: Date): FormToOpen {
+function bookSession(student: StudentToRank, today: Date): FormToOpen {
   return { name: "Book session", needPrep: needPrep(student, today) };
 }
 

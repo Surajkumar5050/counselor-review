@@ -42,5 +42,4 @@ export type Line = {
 export type Field = {
   label: string;
   values: string[];
-  conflict?: string; // Set when the values can't all be right. Says what doesn't match.
 };

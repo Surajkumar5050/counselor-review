@@ -8,7 +8,7 @@ describe("what a line says while a save is on its way", () => {
   test("a new task goes in the tasks", () => {
     const typed = { action: "add task", title: "Send transcript", date: "2027-01-05" };
     expect(expectedLine({ name: "Add task" }, typed, today)).toMatchObject({
-      list: "tasks",
+      list: "next",
       line: { what: "Send transcript", day: "Jan 5", when: "in 10 days", date: "2027-01-05" },
     });
   });
@@ -24,7 +24,7 @@ describe("what a line says while a save is on its way", () => {
   test("a new session goes in the dates, with its time", () => {
     const typed = { action: "book session", date: "2026-12-27", time: "15:30", note: "" };
     expect(expectedLine({ name: "Book session", needPrep: [] }, typed, today)).toMatchObject({
-      list: "dates",
+      list: "next",
       line: { what: "Session, 3:30 pm", day: "Dec 27", when: "tomorrow", note: null },
     });
   });
@@ -32,9 +32,9 @@ describe("what a line says while a save is on its way", () => {
   test("Add can be a task or a session", () => {
     const form = { name: "Add" as const, needPrep: [] };
     const task = { action: "add task", title: "Send transcript", date: "2027-01-05" };
-    expect(expectedLine(form, task, today)).toMatchObject({ list: "tasks", line: { what: "Send transcript" } });
+    expect(expectedLine(form, task, today)).toMatchObject({ list: "next", line: { what: "Send transcript" } });
     const session = { action: "book session", date: "2026-12-27", time: "09:00" };
-    expect(expectedLine(form, session, today)).toMatchObject({ list: "dates", line: { what: "Session, 9 am" } });
+    expect(expectedLine(form, session, today)).toMatchObject({ list: "next", line: { what: "Session, 9 am" } });
   });
 
   test("a task that moves or is done stays the same line", () => {

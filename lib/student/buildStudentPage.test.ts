@@ -75,52 +75,56 @@ test("the reasons are the same ones the weekly page shows", () => {
   expect(weekly.also).toEqual(["No contact for 24 days"]);
 });
 
-test("late tasks come first, most days late on top, then upcoming, and finished ones apart", () => {
-  const { tasks } = page({
+test("tasks and dates are one list by date, so late and missed ones come first", () => {
+  const { next, finished } = page({
     tasks: [
       task("Later", 9),
       task("A bit late", -1),
       task("Done long ago", -40, -41),
       task("Very late", -12),
-      task("Today", 0),
+      task("Same day", 3),
       task("Just done", -3, -2),
     ],
-  });
-  expect(words(tasks.late)).toEqual(["Very late: Dec 12, 12 days late", "A bit late: Dec 23, 1 day late"]);
-  expect(words(tasks.upcoming)).toEqual(["Today: Dec 24, today", "Later: Jan 2, in 9 days"]);
-  expect(words(tasks.finished)).toEqual(["Just done: Dec 22, finished", "Done long ago: Nov 13, finished"]);
-});
-
-test("dates and booked sessions share one list in date order", () => {
-  const { dates } = page({
     keyDates: [
       keyDate(make.mcat(45)),
       keyDate(make.interview("OHSU interview", 3)),
-      keyDate(make.deadline("Sent early", 5), -2),
+      keyDate(make.deadline("Sent early", 5), -4),
       keyDate(make.interview("Temple interview", -13), -13),
-      keyDate(make.deadline("Not sent", -1)),
+      keyDate(make.deadline("Not sent", -2)),
     ],
     sessions: [session(make.booked(3), "booked", "after class"), session(make.held(-10), "held")],
   });
-  expect(words(dates.comingUp)).toEqual([
-    "Not sent: Dec 23, missed by 1 day",
+  expect(words(next)).toEqual([
+    "Very late: Dec 12, 12 days late",
+    "Not sent: Dec 22, missed by 2 days",
+    "A bit late: Dec 23, 1 day late",
     "OHSU interview: Dec 27, in 3 days",
     "Session, 12 pm: Dec 27, in 3 days",
+    "Same day: Dec 27, in 3 days",
+    "Later: Jan 2, in 9 days",
     "MCAT: Feb 7, in 45 days",
   ]);
-  expect(dates.comingUp[2].note).toBe("after class");
-  expect(dates.comingUp.map((line) => [line.what, line.isFixedDate ?? false])).toContainEqual(["OHSU interview", true]);
-  expect(dates.comingUp.find((line) => line.what.startsWith("Session"))?.isFixedDate).toBeFalsy();
-  expect(words(dates.past)).toEqual(["Sent early: Dec 22, submitted", "Temple interview: Dec 11, 13 days ago"]);
+  expect(next[4].note).toBe("after class");
+  expect(next.filter((line) => line.isFixedDate).map((line) => line.what)).toEqual([
+    "Not sent",
+    "OHSU interview",
+    "MCAT",
+  ]);
+  expect(words(finished)).toEqual([
+    "Just done: Dec 22, finished",
+    "Sent early: Dec 20, submitted",
+    "Temple interview: Dec 11, 13 days ago",
+    "Done long ago: Nov 13, finished",
+  ]);
 });
 
 test("a late evening session stays before the next day's date", () => {
   const lateEvening = { startsAt: new Date("2026-12-27T03:00:00Z") }; // 10 pm on December 26 in Eastern time.
-  const { dates } = page({
+  const { next } = page({
     keyDates: [keyDate(make.deadline("Mercer secondary", 3))],
     sessions: [session(lateEvening, "booked")],
   });
-  expect(words(dates.comingUp)).toEqual(["Session, 10 pm: Dec 26, in 2 days", "Mercer secondary: Dec 27, in 3 days"]);
+  expect(words(next)).toEqual(["Session, 10 pm: Dec 26, in 2 days", "Mercer secondary: Dec 27, in 3 days"]);
 });
 
 test("sessions and contacts are one history, newest first, with the notes as written", () => {
@@ -146,16 +150,39 @@ test("sessions and contacts are one history, newest first, with the notes as wri
   expect(history[6].note).toBe("went over essays.. #2 too long");
 });
 
+const all = (changes: Partial<StudentDetails>) => {
+  const { about, more, ownWords } = page(changes);
+  return [...about, ...more, ...ownWords];
+};
+
+test("about has the five facts for a call, and nothing else is lost", () => {
+  const { about, more, ownWords } = page();
+  const labels = (fields: { label: string }[]) => fields.map(({ label }) => label);
+  expect(labels(about)).toEqual(["School", "GPA", "MCAT", "Status", "Target degree"]);
+  expect(labels(more)).toEqual([
+    "Degree",
+    "Graduation",
+    "MCAT date",
+    "Clinical hours",
+    "Research hours",
+    "Volunteer hours",
+    "Experience",
+    "Home state",
+    "Target schools",
+    "Specialties",
+    "Cycle",
+  ]);
+  expect(labels(ownWords)).toEqual(["Goals", "Values", "Help they want"]);
+});
+
 test("empty fields stay in the list with no values, and zero hours is not empty", () => {
-  const { profile, goals, ownWords } = page({ gpa: 3.4, researchHours: 0, clinicalHours: 1300, mcatScore: null });
-  expect(field(profile, "GPA")).toMatchObject({ values: ["3.40"] });
-  expect(field(profile, "Research hours")).toMatchObject({ values: ["0"] });
-  expect(field(profile, "Clinical hours")).toMatchObject({ values: ["1,300"] });
-  for (const label of ["School", "MCAT score", "MCAT date", "Volunteer hours", "Home state"]) {
-    expect(field(profile, label)).toMatchObject({ values: [] });
+  const fields = all({ gpa: 3.4, researchHours: 0, clinicalHours: 1300, mcatScore: null, targetDegree: null });
+  expect(field(fields, "GPA")).toMatchObject({ values: ["3.40"] });
+  expect(field(fields, "Research hours")).toMatchObject({ values: ["0"] });
+  expect(field(fields, "Clinical hours")).toMatchObject({ values: ["1,300"] });
+  for (const label of ["School", "MCAT", "MCAT date", "Volunteer hours", "Home state", "Target degree", "Goals"]) {
+    expect(field(fields, label)).toMatchObject({ values: [] });
   }
-  expect(goals.map((item) => item.values.length)).toEqual([0, 0, 1]);
-  expect(ownWords.map((item) => item.values.length)).toEqual([0, 0, 0]);
 });
 
 test("blank text counts as not recorded, and other text is kept exactly", () => {
@@ -164,43 +191,42 @@ test("blank text counts as not recorded, and other text is kept exactly", () => 
   expect(field(ownWords, "Values")).toMatchObject({ values: [" Family,\nshowing up  "] });
 });
 
-test("two upcoming MCAT dates are shown together, with what doesn't match", () => {
-  const { profile } = page({
+test("MCAT says the score, or else when the test is or was", () => {
+  const mcat = (changes: Partial<StudentDetails>) => field(page(changes).about, "MCAT");
+  const coming = keyDate(make.mcat(45));
+  const past = keyDate(make.mcat(-200), -200);
+  expect(mcat({ mcatScore: 514, keyDates: [past] })).toMatchObject({ values: ["514"] });
+  expect(mcat({ mcatScore: 504, keyDates: [past, coming] })).toMatchObject({ values: ["504, again on Feb 7"] });
+  expect(mcat({ mcatScore: null, keyDates: [coming] })).toMatchObject({ values: ["Test on Feb 7"] });
+  expect(mcat({ mcatScore: null, keyDates: [past] })).toMatchObject({
+    values: ["Taken Jun 7, 2026, score not recorded"],
+  });
+});
+
+test("two upcoming MCAT dates are both shown", () => {
+  const { about, more } = page({
     mcatScore: null,
     keyDates: [keyDate(make.mcat(73)), keyDate(make.mcat(45)), keyDate(make.mcat(-200), -200)],
   });
-  expect(field(profile, "MCAT date")).toEqual({
-    label: "MCAT date",
-    values: ["Feb 7, 2027", "Mar 7, 2027"],
-    conflict: "These don't match. Only one can be the test date.",
-  });
-});
-
-test("a retake is not a conflict", () => {
-  const { profile } = page({ keyDates: [keyDate(make.mcat(45)), keyDate(make.mcat(-200), -200)] });
-  expect(field(profile, "MCAT date")).toEqual({ label: "MCAT date", values: ["Jun 7, 2026", "Feb 7, 2027"] });
+  expect(field(about, "MCAT")).toMatchObject({ values: ["Feb 7 or Mar 7"] });
+  expect(field(more, "MCAT date")).toMatchObject({ values: ["Jun 7, 2026", "Feb 7, 2027", "Mar 7, 2027"] });
 });
 
 test("a gap year before graduation shows both values together", () => {
-  const { profile } = page({ currentStatus: "gap_year", graduationDate: new Date("2027-05-15") });
-  expect(field(profile, "Status and graduation")).toEqual({
-    label: "Status and graduation",
-    values: ["Gap year", "Graduates May 15, 2027"],
-    conflict: "These don't match. A gap year starts after graduation.",
-  });
-  expect(field(profile, "Status")).toBeUndefined();
+  const { about } = page({ currentStatus: "gap_year", graduationDate: new Date("2027-05-15") });
+  expect(field(about, "Status")).toMatchObject({ values: ["Gap year, but graduates May 15, 2027"] });
 });
 
 const formNames = (lines: Line[]) => lines.map((line) => line.form?.name ?? null);
 
 test("open tasks can be changed, finished ones can't", () => {
-  const { tasks } = page({ tasks: [task("Late", -12), task("Later", 9), task("Done", -3, -2)] });
-  expect(tasks.late[0].form).toMatchObject({ name: "Change date", title: "Late", date: day(-12) });
-  expect(formNames([...tasks.upcoming, ...tasks.finished])).toEqual(["Change date", null]);
+  const { next, finished } = page({ tasks: [task("Late", -12), task("Later", 9), task("Done", -3, -2)] });
+  expect(next[0].form).toMatchObject({ name: "Change date", title: "Late", date: day(-12) });
+  expect(formNames([next[1], ...finished])).toEqual(["Change date", null]);
 });
 
 test("booked sessions and other open deadlines can be updated, exams and past dates can't", () => {
-  const { dates, history } = page({
+  const { next, finished, history } = page({
     keyDates: [
       keyDate(make.deadline("Main one", 1)),
       keyDate(make.deadline("Other one", 20)),
@@ -215,13 +241,14 @@ test("booked sessions and other open deadlines can be updated, exams and past da
     contacts: [contact("call", -20)],
   });
   // The main button at the top already opens the first deadline, so its line has no second button.
-  expect(formNames(dates.comingUp)).toEqual([null, "Update session", "Update deadline", null]);
-  expect(formNames(dates.past)).toEqual([null]);
+  expect(formNames(next)).toEqual([null, "Update session", "Update deadline", null]);
+  expect(formNames(finished)).toEqual([null]);
   expect(formNames(history)).toEqual(["Update session", null, null]);
   expect(history[0].form).toMatchObject({ notes: "draft 2" });
 });
 
-test("a session can be booked from the page, unless the main button already does that", () => {
-  expect(page().bookSession).toEqual({ name: "Book session", needPrep: [] });
-  expect(page({ keyDates: [keyDate(make.interview("OHSU interview", 1))] }).bookSession).toBeNull();
+test("Add knows which interviews still need prep, to warn about a session that comes too late", () => {
+  expect(page().add).toEqual({ name: "Add", needPrep: [] });
+  const { add } = page({ keyDates: [keyDate(make.interview("OHSU interview", 1))] });
+  expect(add).toMatchObject({ needPrep: [{ title: "OHSU interview" }] });
 });
