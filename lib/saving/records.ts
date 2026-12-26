@@ -46,8 +46,13 @@ const kinds: Record<RecordType, RecordKind> = {
 
 export type SavedEdit = { recordId: number; before: Values | null; after: Values };
 
-// Saves one change and gives back what the history needs.
-export async function saveRecord(tx: Transaction, studentId: number, edit: Edit): Promise<SavedEdit> {
+// Saves one change and gives back what the history needs. Pass the record as it is now if it was just read.
+export async function saveRecord(
+  tx: Transaction,
+  studentId: number,
+  edit: Edit,
+  recordNow?: object | null,
+): Promise<SavedEdit> {
   const { recordType, recordId, set } = edit;
   const kind = kinds[recordType];
   const fields = kind.fields ?? Object.keys(set);
@@ -57,7 +62,7 @@ export async function saveRecord(tx: Transaction, studentId: number, edit: Edit)
     const added = await kind.add(tx, { ...set, studentId });
     return { recordId: added.id, before: null, after: pick(added, fields) };
   }
-  const before = pick(await kind.read(tx, recordId), fields);
+  const before = pick(recordNow ?? (await kind.read(tx, recordId)), fields);
   const after = pick(await kind.change(tx, recordId, set), fields);
   return { recordId, before, after };
 }

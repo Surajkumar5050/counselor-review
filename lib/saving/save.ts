@@ -6,7 +6,7 @@ import { theirRecords } from "../getStudents";
 import { reasonsToSave, reviewStudent, urgentUntil } from "../review/buildReview";
 import { changeInWords, lowerFirst } from "./changeInWords";
 import type { FormInput } from "./checkForm";
-import { planEdit, type Edit, type RecordType } from "./planEdit";
+import { planEdit, type Edit, type RecordType, type StudentRecords } from "./planEdit";
 import { readRecord, saveRecord } from "./records";
 import { whyNotUndo } from "./undo";
 
@@ -16,6 +16,25 @@ export type SaveResult =
 
 type Transaction = Prisma.TransactionClient;
 
+// The one list each form looks at, in planEdit.ts. The others stay in the database, which makes saving quicker.
+const listFor: Record<FormInput["action"], keyof typeof theirRecords | null> = {
+  "log contact": "contacts",
+  "submit deadline": "keyDates",
+  "move deadline": "keyDates",
+  "add task": "tasks",
+  "finish task": "tasks",
+  "move task": "tasks",
+  "book session": "sessions",
+  "move session": "sessions",
+  "cancel session": "sessions",
+  "mark held": "sessions",
+  "mark missed": "sessions",
+  "fix MCAT date": "keyDates",
+  "add MCAT date": "keyDates",
+  "add MCAT score": null,
+  "fix status": null,
+};
+
 // Every form is saved here. What it changes is decided in planEdit.ts.
 export function saveForm(input: FormInput) {
   const { studentId, formId, action } = input;
@@ -23,7 +42,7 @@ export function saveForm(input: FormInput) {
     const savedBefore = await tx.change.findUnique({ where: { formId, studentId } });
     if (savedBefore) return saved(name, savedBefore);
 
-    const edit = planEdit(input, await getRecords(tx, studentId), new Date());
+    const edit = planEdit(input, await getRecordsFor(tx, input), new Date());
     if (typeof edit === "string") return { ok: false, message: edit };
     return saved(name, await saveWithHistory(tx, { studentId, action, formId }, edit));
   });
@@ -31,7 +50,7 @@ export function saveForm(input: FormInput) {
 
 export function saveReview(studentId: number) {
   return changeStudent(studentId, async (tx, name) => {
-    const student = await getRecords(tx, studentId);
+    const student = await tx.student.findUniqueOrThrow({ where: { id: studentId }, include: theirRecords });
     const today = easternDay(new Date());
     if (reviewStudent(student, today).isReviewed) {
       return { ok: true, message: `${name} was already reviewed.`, changeId: null };
@@ -39,7 +58,7 @@ export function saveReview(studentId: number) {
 
     const set = { lastReviewedAt: new Date(), reasonsAtReview: reasonsToSave(student, today) };
     const edit: Edit = { recordType: "students", recordId: studentId, set };
-    const change = await saveWithHistory(tx, { studentId, action: "mark reviewed" }, edit);
+    const change = await saveWithHistory(tx, { studentId, action: "mark reviewed" }, edit, student);
     const until = urgentUntil(student, today);
     const message = `${name} marked reviewed.${until ? ` Stays in Urgent until ${until}.` : ""}`;
     return { ok: true, message, changeId: change.id };
@@ -62,7 +81,7 @@ export async function saveUndo(changeId: number): Promise<SaveResult> {
 
     // Something that was added has nothing before it, so it is hidden instead.
     const set = (change.before as Edit["set"] | null) ?? { removedAt: new Date() };
-    await saveWithHistory(tx, { studentId, action, undoesId: changeId }, { recordType, recordId, set });
+    await saveWithHistory(tx, { studentId, action, undoesId: changeId }, { recordType, recordId, set }, recordNow);
     return { ok: true, message: "Undone.", changeId: null };
   });
 }
@@ -95,14 +114,19 @@ function changeStudent(
   );
 }
 
-function getRecords(tx: Transaction, studentId: number) {
-  return tx.student.findUniqueOrThrow({ where: { id: studentId }, include: theirRecords });
+async function getRecordsFor(tx: Transaction, { studentId, action }: FormInput): Promise<StudentRecords> {
+  const list = listFor[action];
+  const student = await tx.student.findUniqueOrThrow({
+    where: { id: studentId },
+    include: list && { [list]: theirRecords[list] },
+  });
+  return { keyDates: [], tasks: [], sessions: [], contacts: [], ...student };
 }
 
 type ChangeInfo = { studentId: number; action: string; formId?: string; undoesId?: number };
 
-async function saveWithHistory(tx: Transaction, info: ChangeInfo, edit: Edit) {
-  const { recordId, before, after } = await saveRecord(tx, info.studentId, edit);
+async function saveWithHistory(tx: Transaction, info: ChangeInfo, edit: Edit, recordNow?: object | null) {
+  const { recordId, before, after } = await saveRecord(tx, info.studentId, edit, recordNow);
   return tx.change.create({
     data: {
       ...info,
