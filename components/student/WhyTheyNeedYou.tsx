@@ -27,6 +27,7 @@ export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
         {isOnTrack && <p>{review.next ? `Next: ${review.next}` : "Nothing coming up"}</p>}
         <AlsoLine also={review.also} />
         {review.seenBefore.length > 0 && <p>You saw before: {review.seenBefore.join(", ")}</p>}
+        {review.contactedToday && <p>Contacted today</p>}
         {review.isReviewed && !isUrgent && <p>Reviewed this week</p>}
         {review.isReviewed && isUrgent && <StillOpen until={review.reason.fixedWhen} />}
       </div>

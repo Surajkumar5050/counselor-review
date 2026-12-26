@@ -40,6 +40,7 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
           </p>
           <AlsoLine also={row.also} />
           {row.seenBefore.length > 0 && <p>You saw before: {row.seenBefore.join(", ")}</p>}
+          {row.contactedToday && <p>Contacted today</p>}
           {row.isReviewed && <StillOpen />}
         </div>
         <div className="mt-[7px] flex gap-2 min-[360px]:gap-2.5 lg:mt-0">

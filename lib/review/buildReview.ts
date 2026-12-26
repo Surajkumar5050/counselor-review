@@ -1,5 +1,5 @@
 // Turns students into what the weekly review page shows. The order comes from the ranking.
-import { dayName, easternDay, longDate, mondayOf } from "../dates";
+import { dayName, daysUntil, easternDay, longDate, mondayOf } from "../dates";
 import { nextUp, rankStudents } from "../ranking/rankStudents";
 import { whenIs } from "../ranking/rules";
 import type { RankedStudent, Reason, StudentToRank } from "../ranking/types";
@@ -24,6 +24,7 @@ export type ReviewRow = {
   newSince: string | null; // "Monday" if something new came up after Monday's review.
   seenBefore: string[]; // Only filled when newSince is.
   isReviewed: boolean;
+  contactedToday: boolean; // By a call, email or text. Gone tomorrow.
   next: string | null; // What's coming up, like "session tomorrow".
 };
 
@@ -97,6 +98,7 @@ function toRow({ student, mainReason, otherReasons }: RankedStudent<StudentToRev
     newSince: reviewedOn && cameBack ? dayName(reviewedOn, "long") : null,
     seenBefore: seenBefore.map((other) => other.text),
     isReviewed: reviewedOn !== null && !cameBack,
+    contactedToday: student.contacts.some((contact) => daysUntil(contact.contactedOn, today) === 0),
     next: next ? `${next.title} ${whenIs(next.daysLeft)}` : null,
   };
 }

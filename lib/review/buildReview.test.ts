@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { booked, contact, day, deadline, held, interview, makeStudent, mcat, task, today } from "../ranking/testHelpers";
 import type { StudentToRank } from "../ranking/types";
-import { buildReview, reasonsToSave, reviewedInWords, urgentUntil, type StudentToReview } from "./buildReview";
+import { buildReview, reasonsToSave, reviewedInWords, reviewStudent, urgentUntil, type StudentToReview } from "./buildReview";
 
 let nextId = 1;
 
@@ -181,6 +181,15 @@ test("a reviewed student who is now on track stays in Reviewed", () => {
 test("a normal row lists the other reasons and the stage", () => {
   const review = buildReview([student("Marcus", { keyDates: [deadline("Mercer secondary", 4)], tasks: [task("Essay", -3)] })], today);
   expect(review.urgent[0]).toMatchObject({ also: ["Essay 3 days late"], seenBefore: [], stage: "Working on essays, MD" });
+});
+
+test("a contact shows as today's only on its own day, and a session isn't one", () => {
+  const contactedToday = (changes: Partial<StudentToReview>, onDay = today) =>
+    reviewStudent(student("Devon", { tasks: [task("Essay", -12)], ...changes }), onDay).contactedToday;
+  expect(contactedToday({ contacts: [contact(-9), contact(0)] })).toBe(true);
+  expect(contactedToday({ contacts: [contact(0)] }, day(1))).toBe(false);
+  expect(contactedToday({ contacts: [contact(-1)] })).toBe(false);
+  expect(contactedToday({ sessions: [held(0)] })).toBe(false);
 });
 
 test("on track rows say what is next, if anything", () => {
