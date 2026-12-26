@@ -172,6 +172,7 @@ export function countDays(days: number) {
 
 // Upcoming interviews, plus the next MCAT, with no prep.
 // Prep is a session held in the last few days, or one booked on an earlier day than the event.
+// If the event is today, nothing earlier is possible any more, so a session today counts.
 export function eventsWithoutPrep(student: StudentToRank, today: Date) {
   const hadPrepRecently = heldSessionDays(student, today).some((daysAgo) => daysAgo <= limits.recentPrepDays);
   if (hadPrepRecently) return [];
@@ -181,8 +182,13 @@ export function eventsWithoutPrep(student: StudentToRank, today: Date) {
   const sessionDays = bookedSessionDays(student, today);
 
   return [...interviews, ...nextMcat]
-    .map(({ title, date }) => ({ title, date, daysLeft: daysUntil(date, today) }))
-    .filter((event) => !sessionDays.some((sessionDay) => sessionDay < event.daysLeft));
+    .map(({ type, title, date }) => ({ type, title, date, daysLeft: daysUntil(date, today) }))
+    .filter(({ daysLeft }) => !sessionDays.some((sessionDay) => countsAsPrep(sessionDay, daysLeft)));
+}
+
+function countsAsPrep(sessionDay: number, daysLeft: number) {
+  const areBothToday = sessionDay === 0 && daysLeft === 0;
+  return sessionDay < daysLeft || areBothToday;
 }
 
 // Earliest first.

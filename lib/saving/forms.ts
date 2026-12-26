@@ -1,8 +1,8 @@
 // Which form each button opens, with what the form needs to show. The name is also the button's label.
 import { eventsWithoutPrep, conflictingMcats } from "../ranking/rules";
-import type { Reason, StudentToRank } from "../ranking/types";
+import type { KeyDate, Reason, StudentToRank } from "../ranking/types";
 
-type Event = { title: string; date: Date }; // An MCAT or interview that still needs prep.
+type Event = { type: KeyDate["type"]; title: string; date: Date }; // An MCAT or interview that still needs prep.
 
 export type FormToOpen =
   | { name: "Log contact" }
@@ -58,13 +58,18 @@ export function updateSession(
 }
 
 function needPrep(student: StudentToRank, today: Date) {
-  return eventsWithoutPrep(student, today).map(({ title, date }) => ({ title, date }));
+  return eventsWithoutPrep(student, today).map(({ type, title, date }) => ({ type, title, date }));
 }
 
-// What to warn about when a session is on this day. A session only counts as prep on an earlier day.
-export function prepWarning(day: Date, needPrep: Event[]) {
+// What to warn about when a session is on this day. A session only counts as prep on an earlier day,
+// except on the day of the exam or interview itself. Then one today counts, if it comes first.
+export function prepWarning(day: Date, needPrep: Event[], today: Date) {
   const missed = needPrep.find((event) => day >= event.date);
   if (!missed) return null;
   const isSameDay = day.getTime() === missed.date.getTime();
-  return `This is ${isSameDay ? "on the same day as" : "after"} the ${missed.title}, so it won't count as prep.`;
+  if (isSameDay && day.getTime() === today.getTime()) {
+    return `Make sure it's before the ${missed.type === "mcat" ? "MCAT" : "interview"}.`;
+  }
+  const when = isSameDay ? "on the same day as" : "after";
+  return `This is ${when} the ${missed.title}, so it won't count as prep. You can still save it.`;
 }

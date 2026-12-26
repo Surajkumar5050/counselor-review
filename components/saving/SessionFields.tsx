@@ -11,7 +11,7 @@ type TimeProps = { needPrep: UpdateSession["needPrep"]; startsAt?: Date };
 
 export function SessionTimeFields({ needPrep, startsAt }: TimeProps) {
   const [day, setDay] = useState(startsAt ? isoDay(easternDay(startsAt)) : "");
-  const warning = day && prepWarning(new Date(day), needPrep);
+  const warning = day && prepWarning(new Date(day), needPrep, new Date(today()));
 
   return (
     <>
@@ -29,7 +29,7 @@ export function SessionTimeFields({ needPrep, startsAt }: TimeProps) {
       </div>
       <p className="-mt-2.5 text-[15px] text-quiet">Time is US Eastern</p>
       <p role="status" className="rounded-xl bg-new px-3 py-2 text-[15px] font-medium empty:hidden">
-        {warning && `${warning} You can still save it.`}
+        {warning}
       </p>
     </>
   );

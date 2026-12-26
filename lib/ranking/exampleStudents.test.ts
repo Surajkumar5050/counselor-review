@@ -1,7 +1,8 @@
 // The example students we agreed on in the plan.
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { rankStudents } from "./rankStudents";
 import { booked, day, deadline, held, interview, makeStudent, mcat, missed, namesInOrder, reasonsFor, task, today } from "./testHelpers";
+import type { StudentToRank } from "./types";
 
 test("Maya: a deadline missed yesterday is urgent, not on track", () => {
   const maya = makeStudent({ keyDates: [deadline("Burrell secondary", -1)], sessions: [held(-24)] });
@@ -29,6 +30,33 @@ test("Priya: a session after the MCAT doesn't count as prep", () => {
 test("a session on the same day as the MCAT doesn't count as prep", () => {
   const student = makeStudent({ keyDates: [mcat(12)], sessions: [held(-19), booked(12)] });
   expect(reasonsFor(student)).toEqual(["MCAT in 12 days, no prep session booked"]);
+});
+
+describe.each([
+  { title: "OHSU interview", event: (days: number) => interview("OHSU interview", days) },
+  { title: "MCAT", event: mcat },
+])("a session on the same day as the $title", ({ title, event }) => {
+  const withSession = (days: number, session: StudentToRank["sessions"][number]) =>
+    reasonsFor(makeStudent({ keyDates: [event(days)], sessions: [held(-10), session] }));
+
+  test("doesn't count the day before", () => {
+    expect(withSession(1, booked(1))).toEqual([`${title} tomorrow, no prep session booked`]);
+  });
+
+  test("counts on the day itself, because nothing earlier is possible any more", () => {
+    expect(withSession(0, booked(0))).toEqual(["On track"]);
+    expect(withSession(0, held(0))).toEqual(["On track"]);
+  });
+
+  test("doesn't count on the day itself if it's later, or was missed", () => {
+    expect(withSession(0, booked(1))).toEqual([`${title} today, no prep session booked`]);
+    expect(withSession(0, missed(0))).toEqual([`${title} today, no prep session booked`]);
+  });
+
+  test("doesn't matter the day after, with or without a session", () => {
+    expect(withSession(-1, booked(-1))).toEqual(["On track"]);
+    expect(withSession(-1, held(-10))).toEqual(["On track"]);
+  });
 });
 
 test("a session the evening before the MCAT counts as prep", () => {

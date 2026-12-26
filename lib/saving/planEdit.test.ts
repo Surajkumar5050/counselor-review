@@ -69,6 +69,13 @@ test("Ana: a session booked before her interview puts her on track, one on the s
   expect(reasonsFor(book(2))).toEqual(["OHSU interview tomorrow, no prep session booked"]);
 });
 
+test("Ana: on the day of her interview, booking a session today clears it", () => {
+  const ana = student({ keyDates: [interview("OHSU interview", 0)] });
+  expect(reasonsFor(ana)).toEqual(["OHSU interview today, no prep session booked"]);
+  const booked = after(ana, { action: "book session", date: onDay(0), time: "18:00", note: "" });
+  expect(reasonsFor(booked)).toEqual(["On track"]);
+});
+
 test("Zoe: picking the right date puts her on track, and undoing it brings the conflict back", () => {
   const zoe = student({ mcatScore: null, keyDates: [mcat(45), mcat(73)] });
   const conflict = reasonsFor(zoe);
