@@ -16,7 +16,7 @@ export function TaskSection({ tasks, ...student }: Props) {
       title="Tasks"
       button={<FormButton form={{ name: "Add task" }} {...student} className={`-my-1.5 -mr-3 ${smallButton}`} />}
     >
-      {open.length > 0 ? <LineList lines={open} {...student} /> : <p className="py-2 text-quiet">No open tasks</p>}
+      <LineList lines={open} list="tasks" empty="No open tasks" {...student} />
       {tasks.finished.length > 0 && (
         <SmallFold closedLabel={`${tasks.finished.length} finished`}>
           <LineList lines={tasks.finished} {...student} />

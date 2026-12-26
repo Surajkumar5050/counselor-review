@@ -3,6 +3,7 @@ import type { ReviewRow } from "@/lib/review/buildReview";
 import { AlsoLine } from "../AlsoLine";
 import { ReasonText } from "../ReasonText";
 import { ActionButton, MarkReviewedButton } from "../RowButtons";
+import { WaitingNote } from "../saving/WaitingSaves";
 import { StillOpen } from "../StillOpen";
 
 export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
@@ -30,6 +31,7 @@ export function WhyTheyNeedYou({ review }: { review: ReviewRow }) {
         {review.contactedToday && <p>Contacted today</p>}
         {review.isReviewed && !isUrgent && <p>Reviewed this week</p>}
         {review.isReviewed && isUrgent && <StillOpen until={review.reason.fixedWhen} />}
+        <WaitingNote studentId={review.id} isOwnPage />
       </div>
       <div className="flex gap-2 min-[360px]:gap-2.5">
         <ActionButton

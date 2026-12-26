@@ -5,6 +5,7 @@ import type { ReviewRow } from "@/lib/review/buildReview";
 import { AlsoLine } from "./AlsoLine";
 import { ReasonText } from "./ReasonText";
 import { ActionButton, MarkReviewedButton } from "./RowButtons";
+import { WaitingNote } from "./saving/WaitingSaves";
 import { StillOpen } from "./StillOpen";
 import { StudentLink } from "./StudentLink";
 
@@ -42,6 +43,7 @@ export function StudentRow({ row, size }: { row: ReviewRow; size: RowSize }) {
           {row.seenBefore.length > 0 && <p>You saw before: {row.seenBefore.join(", ")}</p>}
           {row.contactedToday && <p>Contacted today</p>}
           {row.isReviewed && <StillOpen />}
+          <WaitingNote studentId={row.id} />
         </div>
         <div className="mt-[7px] flex gap-2 min-[360px]:gap-2.5 lg:mt-0">
           <ActionButton

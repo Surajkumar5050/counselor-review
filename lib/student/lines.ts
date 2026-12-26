@@ -1,5 +1,5 @@
 // The lists on the student page: tasks, dates, and past sessions and contacts.
-import { daysUntil, easternDay, easternTime, shortDate } from "../dates";
+import { daysUntil, easternDay, easternTime, isoDay, shortDate } from "../dates";
 import { countDays, whenIs } from "../ranking/rules";
 import { updateDeadline, updateSession, type FormToOpen } from "../saving/forms";
 import type { Line, StudentDetails } from "./types";
@@ -45,7 +45,7 @@ export function dateLines(student: StudentDetails, today: Date, mainForm: FormTo
   const openDates = dates.filter(isComingUp).map((keyDate) => {
     const { id, type, title, date, daysLeft } = keyDate;
     const when = daysLeft < 0 ? `missed by ${countDays(-daysLeft)}` : whenIs(daysLeft);
-    const line = makeLine(`date-${id}`, title, date, when, daysLeft <= veryCloseDays);
+    const line = makeLine(`date-${id}`, title, date, when, isVeryClose(date, today));
     const form = type === "deadline" && !isInMainForm(id) ? updateDeadline(keyDate) : undefined;
     return { day: date, startsAt: date, line: { ...line, form, isFixedDate: true } };
   });
@@ -102,26 +102,38 @@ export function historyLines(student: StudentDetails, today: Date): Line[] {
     }));
 }
 
-const sessionNames = {
+export const sessionNames = {
   held: "Session",
   missed: "Missed session",
   cancelled: "Cancelled session",
   booked: "Session, not marked as held", // Booked for a day that has passed.
 };
 
-const contactNames = { call: "Call", email: "Email", text: "Text" };
+export const contactNames = { call: "Call", email: "Email", text: "Text" };
 
 function isUpcomingSession({ status, startsAt }: StudentDetails["sessions"][number], today: Date) {
   return status === "booked" && daysUntil(easternDay(startsAt), today) >= 0;
 }
 
 // "today", "yesterday" or "5 days ago". A cancelled session can still be in the future.
-function howLongAgo(day: Date, today: Date) {
+export function howLongAgo(day: Date, today: Date) {
   const daysAgo = -daysUntil(day, today);
   if (daysAgo <= 0) return whenIs(-daysAgo);
   return daysAgo === 1 ? "yesterday" : `${countDays(daysAgo)} ago`;
 }
 
-function makeLine(key: string, what: string, day: Date, when: string, isRed = false, note: string | null = null): Line {
-  return { key, what, day: shortDate(day), when, isRed, note };
+// A deadline, MCAT or interview that was missed or is at most 3 days away turns red.
+export function isVeryClose(day: Date, today: Date) {
+  return daysUntil(day, today) <= veryCloseDays;
+}
+
+export function makeLine(
+  key: string,
+  what: string,
+  day: Date,
+  when: string,
+  isRed = false,
+  note: string | null = null,
+): Line {
+  return { key, what, date: isoDay(day), day: shortDate(day), when, isRed, note };
 }

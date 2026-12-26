@@ -123,7 +123,7 @@ To check it:
 ```bash
 npm test               # the ranking rules, saving, undo and bad input
 npm run ranking        # prints the list in order, to compare with the page
-npm run test:e2e       # the main flow, the find box and the careful forms, in a browser
+npm run test:e2e       # the main flow, the find box, the forms and saving, in a browser
 npm run suggestions    # asks the real AI about the 8 notes, which costs a little money
 ```
 

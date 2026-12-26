@@ -1,8 +1,11 @@
 "use client";
-// The window every form opens in. If saving fails it stays open, with everything still typed in.
-import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+// The window every form opens in. It closes when Save is clicked, because the page shows the result at once.
+// If saving fails it opens again, with everything still typed in.
+import { useId, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { easternDay, isoDay } from "@/lib/dates";
 import type { FormToOpen } from "@/lib/saving/forms";
 import { whatIsMissing } from "@/lib/saving/whatIsMissing";
+import { expectedLine, type Typed } from "@/lib/student/expectedLine";
 import { FormFields } from "./FormFields";
 import { formTitle } from "./formTitle";
 import { useFormSave } from "./useFormSave";
@@ -28,9 +31,10 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
     studentId,
     recordId: "id" in form ? form.id : undefined,
     returnTo,
+    whatToExpect: (typed) => whatToExpect(form, typed),
     onSaved: onClose,
     onProblem: () => {
-      if (!dialog.current?.open) dialog.current?.showModal(); // Pressing Escape twice closes it even while saving.
+      if (!dialog.current?.open) dialog.current?.showModal();
     },
   });
 
@@ -51,10 +55,15 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
     setProblem(missing);
   }
 
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    formProps.onSubmit(event);
+    dialog.current?.close(); // Also gives the keyboard back to the button that opened it.
+  }
+
   useLayoutEffect(() => {
     const opened = dialog.current;
     opened?.showModal();
-    return () => opened?.close(); // Also gives the keyboard back to the button that opened it.
+    return () => opened?.close();
   }, []);
 
   return (
@@ -72,7 +81,7 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
       </h2>
       {detail && <p className="text-quiet">{detail}</p>}
       <form
-        onSubmit={formProps.onSubmit}
+        onSubmit={onSubmit}
         onChange={(event) => onChange(event.currentTarget)}
         className="mt-4 flex flex-col gap-4"
       >
@@ -101,4 +110,10 @@ export function SaveForm({ form, studentId, studentName, returnTo, onClose }: Pr
       </form>
     </dialog>
   );
+}
+
+function whatToExpect(form: FormToOpen, typed: Typed) {
+  const today = easternDay(new Date());
+  const isContactToday = form.name === "Log contact" && typed.date === isoDay(today);
+  return { expected: expectedLine(form, typed, today), note: isContactToday ? "Contacted today" : undefined };
 }

@@ -16,11 +16,7 @@ export function DateSection({ dates, bookSession, ...student }: Props) {
       title="Coming up"
       button={bookSession && <FormButton form={bookSession} {...student} className={`-my-1.5 -mr-3 ${smallButton}`} />}
     >
-      {dates.comingUp.length > 0 ? (
-        <LineList lines={dates.comingUp} {...student} />
-      ) : (
-        <p className="py-2 text-quiet">Nothing coming up</p>
-      )}
+      <LineList lines={dates.comingUp} list="dates" empty="Nothing coming up" {...student} />
       {pastCount > 0 && (
         <SmallFold closedLabel={pastCount === 1 ? "1 past date" : `${pastCount} past dates`}>
           <LineList lines={dates.past} {...student} />

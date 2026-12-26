@@ -15,9 +15,7 @@ export function LineButtons({ line: { key, form, what, day, note, answer }, stud
 
   return (
     <div className="-mb-1.5 -ml-3 flex flex-wrap text-[15px]">
-      {form?.name === "Change date" && (
-        <FinishTaskButton studentId={studentId} taskId={form.id} title={what} className={smallButton} />
-      )}
+      {form?.name === "Change date" && <FinishTaskButton studentId={studentId} task={form} className={smallButton} />}
       {form && (
         <FormButton
           form={form}

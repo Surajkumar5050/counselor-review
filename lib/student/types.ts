@@ -28,6 +28,7 @@ export type StudentDetails = Omit<StudentToReview, "tasks" | "sessions" | "conta
 export type Line = {
   key: string;
   what: string; // "OHSU interview"
+  date: string; // "2026-12-26", to keep lines in order.
   day: string; // "Dec 26"
   when: string; // "tomorrow"
   isRed: boolean; // Late, missed or very close.

@@ -20,7 +20,8 @@ export function RowSaveButton({ does, studentId, rowStays = false, className = "
 
   function onClick({ currentTarget }: MouseEvent<HTMLButtonElement>) {
     const returnTo = rowStays ? [placeOf(currentTarget)] : placesNextTo(currentTarget);
-    save(() => actions[does](studentId), returnTo);
+    const note = does === "mark reviewed" ? "Reviewed" : undefined;
+    save(() => actions[does](studentId), returnTo, { studentId, note });
   }
 
   return (
