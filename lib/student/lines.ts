@@ -52,7 +52,8 @@ function dateLines(student: StudentDetails, today: Date, mainForm: FormToOpen | 
   const openDates = dates.filter(isComingUp).map((keyDate) => {
     const { id, type, title, date, daysLeft } = keyDate;
     const when = daysLeft < 0 ? `missed by ${countDays(-daysLeft)}` : whenIs(daysLeft);
-    const line = makeLine(`date-${id}`, title, date, when, isVeryClose(date, today));
+    const what = type === "deadline" && daysLeft >= 0 ? `${title} due` : title; // The same words as the weekly page.
+    const line = makeLine(`date-${id}`, what, date, when, isVeryClose(date, today));
     const form = type === "deadline" && !isInMainForm(id) ? updateDeadline(keyDate) : undefined;
     return { day: date, startsAt: date, line: { ...line, form, isFixedDate: true } };
   });

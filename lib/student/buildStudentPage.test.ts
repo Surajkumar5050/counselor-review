@@ -124,7 +124,7 @@ test("a late evening session stays before the next day's date", () => {
     keyDates: [keyDate(make.deadline("Mercer secondary", 3))],
     sessions: [session(lateEvening, "booked")],
   });
-  expect(words(next)).toEqual(["Session, 10 pm: Dec 26, in 2 days", "Mercer secondary: Dec 27, in 3 days"]);
+  expect(words(next)).toEqual(["Session, 10 pm: Dec 26, in 2 days", "Mercer secondary due: Dec 27, in 3 days"]);
 });
 
 test("sessions and contacts are one history, newest first, with the notes as written", () => {

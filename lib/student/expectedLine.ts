@@ -38,7 +38,7 @@ export function expectedLine(form: FormToOpen, typed: Typed, today: Date): Expec
     case "Update deadline": {
       const key = `date-${form.id}`;
       if (action === "submit deadline") return { list: "next", line: makeLine(key, form.title, today, "submitted") };
-      return { list: "next", line: makeLine(key, form.title, day, when, isVeryClose(day, today)) };
+      return { list: "next", line: makeLine(key, `${form.title} due`, day, when, isVeryClose(day, today)) };
     }
     case "Update session": {
       const key = `session-${form.id}`;

@@ -53,7 +53,7 @@ describe("what a line says while a save is on its way", () => {
       line: { key: "date-7", what: "Mercer secondary", when: "submitted" },
     });
     expect(expectedLine(form, { action: "move deadline", date: "2026-12-29" }, today)).toMatchObject({
-      line: { key: "date-7", day: "Dec 29", when: "in 3 days", isRed: true },
+      line: { key: "date-7", what: "Mercer secondary due", day: "Dec 29", when: "in 3 days", isRed: true },
     });
   });
 
