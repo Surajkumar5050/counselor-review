@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { booked, contact, day, deadline, held, interview, makeStudent, mcat, task, today } from "../ranking/testHelpers";
 import type { StudentToRank } from "../ranking/types";
-import { buildReview, reasonsToSave, urgentUntil, type StudentToReview } from "./buildReview";
+import { buildReview, reasonsToSave, reviewedInWords, urgentUntil, type StudentToReview } from "./buildReview";
 
 let nextId = 1;
 
@@ -155,6 +155,13 @@ describe("a reviewed student with an urgent problem", () => {
     expect(review.thisWeek[0]).toMatchObject({ newSince: "Monday", isReviewed: false });
     expect(review.reviewed).toEqual([]);
   });
+});
+
+test("the line at the bottom counts everyone reviewed, like the top, and says who is still in Urgent", () => {
+  expect(reviewedInWords(1, 0)).toBe("1 reviewed");
+  expect(reviewedInWords(1, 1)).toBe("1 reviewed, still in Urgent");
+  expect(reviewedInWords(2, 2)).toBe("2 reviewed, still in Urgent");
+  expect(reviewedInWords(5, 1)).toBe("5 reviewed, 1 still in Urgent");
 });
 
 test("what has to happen before an urgent student leaves Urgent", () => {

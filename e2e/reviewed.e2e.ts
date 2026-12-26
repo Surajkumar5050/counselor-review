@@ -57,7 +57,14 @@ test("Maya stays in Urgent after a review, until her deadline is fixed, and all 
   await expect(page.getByText("1 of 36 reviewed")).toBeVisible();
   await expect(page.getByText("10 need you")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Urgent 3" })).toBeVisible();
-  await expect(page.getByText("0 reviewed, 1 more in urgent")).toBeVisible();
+  await expect(page.getByText("1 reviewed, still in Urgent")).toBeVisible();
+
+  // Both numbers count everyone, also when another student goes into the list at the bottom.
+  await page.getByRole("button", { name: "Mark reviewed: Zoe Martin" }).click();
+  await expect(page.getByText("2 of 36 reviewed")).toBeVisible();
+  await expect(page.getByText("2 reviewed, 1 still in Urgent")).toBeVisible();
+  await page.getByRole("status").getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("1 of 36 reviewed")).toBeVisible();
 
   // Her own page says the same.
   await maya.getByRole("link", { name: "Maya Reyes" }).click();
@@ -78,6 +85,7 @@ test("Maya stays in Urgent after a review, until her deadline is fixed, and all 
   await expect(maya.getByText("Reviewed, still open")).toBeVisible();
   await maya.getByRole("button", { name: "Undo review for Maya Reyes" }).click();
   await expect(page.getByText("0 of 36 reviewed")).toBeVisible();
+  await expect(page.locator("summary", { hasText: "reviewed" })).toHaveCount(0); // Nobody is reviewed, so no box.
   await expect(urgent.getByRole("listitem").first()).toContainText("Maya Reyes");
   await expect(maya.getByRole("button", { name: "Mark reviewed: Maya Reyes" })).toBeVisible();
 

@@ -64,6 +64,12 @@ export function reasonsToSave(student: StudentToReview, today: Date) {
   return [mainReason, ...otherReasons].filter((reason) => !isOnTrack(reason)).map(reasonName);
 }
 
+// The line at the bottom of the page. It counts everyone, so it always agrees with the top.
+export function reviewedInWords(count: number, inUrgent: number) {
+  if (inUrgent === 0) return `${count} reviewed`;
+  return `${count} reviewed, ${inUrgent === count ? "" : `${inUrgent} `}still in Urgent`;
+}
+
 // What has to happen before this student leaves Urgent, like "Burrell secondary is fixed". Null when nothing is urgent.
 export function urgentUntil(student: StudentToReview, today: Date) {
   const [{ mainReason }] = rankStudents([student], today);

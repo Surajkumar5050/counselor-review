@@ -30,7 +30,7 @@ export default async function WeeklyReviewPage() {
       <StudentSection title="This week" rows={review.thisWeek} size="medium" />
       <StudentSection title="Check their info" rows={review.checkInfo} size="small" />
       <OnTrackList rows={review.onTrack} />
-      <ReviewedList rows={review.reviewed} moreInUrgent={review.reviewedCount - review.reviewed.length} />
+      <ReviewedList rows={review.reviewed} inUrgent={review.reviewedCount - review.reviewed.length} />
       <ReturnToStudent />
       <p className="px-4 text-[15px] text-quiet lg:px-[26px]">Demo with fictional students. Resets every night.</p>
     </>
